@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛豆·节气食堂 | Maodou Seasonal Kitchen</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fff6e8;--panel:#fffdf7;--ink:#3d2c1e;--muted:#8a7360;--accent:#d95f2b;--accent2:#2e7d5b;--gold:#e9a23b;--line:#ead9c2;--red:#c0392b;--green:#2e7d5b}
+html,body{height:100%}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px}
+button:hover{filter:brightness(1.06)} button:active{transform:scale(.97)}
+.screen{display:none;min-height:100vh;padding:18px 16px 30px;max-width:1080px;margin:0 auto}
+.screen.active{display:block}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.logo{font-size:26px;font-weight:900;letter-spacing:1px}
+.logo small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-spacing:2px}
+.langs{display:flex;gap:6px}
+.langs button,.btn{background:#fff;border:1.5px solid var(--line);padding:8px 12px;font-size:14px;color:var(--ink)}
+.langs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.btn.green{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.btn.big{font-size:18px;padding:14px 28px;border-radius:14px}
+.btn.small{padding:5px 9px;font-size:13px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(90,50,20,.07)}
+.hero{text-align:center;padding:28px 18px}
+.hero .emoji-big{font-size:64px;line-height:1}
+.hero h1{font-size:34px;margin:10px 0 6px}
+.hero p{color:var(--muted);line-height:1.7;max-width:640px;margin:0 auto 8px}
+.menu-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.coins-pill{background:#fff;border:1.5px solid var(--gold);border-radius:999px;padding:7px 14px;font-weight:700}
+.grid24{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+.grid24 button{padding:12px 4px;background:#fff;border:1.5px solid var(--line);font-size:13px;line-height:1.4}
+.grid24 button.locked{opacity:.45;cursor:not-allowed}
+.grid24 button .st{color:var(--gold);font-size:12px}
+.grid24 button .nm{font-weight:700}
+.hud{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.hud .pill{background:#fdf2df;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;white-space:nowrap}
+.hud .pill.warn{background:#fdecea;color:var(--red)}
+.termwheel{display:flex;gap:4px;overflow-x:auto;padding:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
+.termwheel span{flex:0 0 auto;padding:5px 8px;border-radius:999px;font-size:12px;background:#f6ead6}
+.termwheel span.cur{background:var(--accent);color:#fff;font-weight:800}
+.termwheel span.done{background:#d9eadf}
+.hint{background:#fff8e1;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:10px}
+.tables{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.table{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;min-height:150px;position:relative}
+.table.empty{opacity:.55}
+.table .face{font-size:38px}
+.table .order{font-size:28px;margin:4px 0}
+.table .dishname{font-size:13px;font-weight:700;min-height:32px}
+.pbar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.pbar i.low{background:var(--red)}
+.patience-num{font-size:12px;color:var(--muted)}
+.section-title{font-weight:800;margin:12px 0 6px;font-size:15px}
+.pantry{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ing{background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center;font-size:13px}
+.ing .e{font-size:26px;display:block}
+.ing .tag{font-size:11px;color:var(--muted)}
+.ing .tag.in{color:var(--green);font-weight:800}
+.ing .tag.out{color:#b08a4a}
+.ing.sel{border-color:var(--accent);background:#fff0e6;box-shadow:0 0 0 2px var(--accent)}
+.ing:disabled{opacity:.45}
+.stations{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.station{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-height:110px}
+.station.busy{border-color:var(--gold);background:#fff8e1}
+.station .sicon{font-size:28px}
+.station .sname{font-weight:800;margin:3px 0}
+.station .stime{font-size:12px;color:var(--muted)}
+.handbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.handbar .slot{min-width:90px;background:#fdf2df;border:1px dashed var(--line);border-radius:9px;padding:7px 9px;text-align:center;font-size:13px}
+.tray{display:flex;gap:8px;flex-wrap:wrap}
+.tray .dish{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;text-align:center}
+.tray .dish.sel{border-color:var(--accent);background:#fff0e6}
+.tray .dish .e{font-size:24px;display:block}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.modal-back{position:fixed;inset:0;background:rgba(40,20,5,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.modal h2{margin-bottom:10px}
+.modal p,.modal li{line-height:1.75;font-size:14px;color:#4a382a}
+.modal ul{padding-left:20px}
+.recipe-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.recipe-grid .r{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13px;line-height:1.6}
+.float-coin{position:fixed;z-index:99;font-weight:900;color:#b7791f;font-size:20px;pointer-events:none;animation:floatUp 1.1s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.kbd{background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px}
+.shop-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.shop-item b{font-size:14px}.shop-item span{font-size:13px;color:var(--muted);display:block}
+@media(max-width:760px){.grid24{grid-template-columns:repeat(4,1fr)}.tables{grid-template-columns:repeat(2,1fr)}.pantry{grid-template-columns:repeat(3,1fr)}.stations{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:26px}.recipe-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="screen active" id="screen-title">
+  <div class="topbar"><div class="logo">毛豆·节气食堂<small>MAODOU SEASONAL KITCHEN</small></div>
+    <div class="langs" id="langs-title"></div></div>
+  <div class="card hero">
+    <div class="emoji-big">🍲</div>
+    <h1 id="t-title">毛豆·节气食堂</h1>
+    <p id="t-sub">24 节气轮转的小食堂：当令食材多赚钱，过季食材慢一拍。切、煮、炒、蒸四灶齐开，别让客人等太久！</p>
+    <p class="muted" id="t-tag">Puzzle &amp; casual · 单文件 HTML5 · 无登录 · 无广告 · 免费游玩</p>
+    <div class="menu-row">
+      <button class="btn primary big" id="btn-start" onclick="showLevelSelect()">开始游戏</button>
+      <button class="btn big" id="btn-endless" onclick="startEndless()">无尽模式</button>
+      <button class="btn big" id="btn-how" onclick="openModal('modal-how')">玩法说明</button>
+      <button class="btn big" id="btn-recipe" onclick="openModal('modal-recipe')">食谱</button>
+    </div>
+    <div class="menu-row"><span class="coins-pill" id="title-coins">金币 0</span><span class="coins-pill" id="title-best">无尽最佳 0</span></div>
+    <p class="muted" style="margin-top:14px" id="t-foot">为 OpenGame Game Jam #1 全新制作（2026 年 12 月）· Puzzle &amp; casual 赛道</p>
+  </div>
+</div>
+
+<!-- LEVEL SELECT -->
+<div class="screen" id="screen-levels">
+  <div class="topbar"><button class="btn" onclick="showScreen('screen-title')" id="lv-back">← 返回</button>
+    <div class="logo" style="font-size:20px" id="lv-title">选择节气 · 24 关</div>
+    <span class="coins-pill" id="lv-coins">金币 0</span></div>
+  <div class="card"><p class="muted" id="lv-hint">一关一个节气，按顺序解锁。通关得星：无人离开得 3 星，离开 1 人得 2 星，通关即得 1 星。</p>
+  <div class="grid24" id="level-grid"></div>
+  <div class="menu-row"><button class="btn green" onclick="openModal('modal-shop')" id="lv-shop">升级商店</button></div></div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="screen-game">
+  <div class="hud" id="hud">
+    <span class="pill" id="hud-level">第 1 关 · 立春</span>
+    <span class="pill" id="hud-time">100s</span>
+    <span class="pill" id="hud-target">目标 0 / 4</span>
+    <span class="pill" id="hud-coins">金币 0</span>
+    <span class="pill" id="hud-combo">连击 x0</span>
+    <span class="pill" id="hud-mode">关卡模式</span>
+  </div>
+  <div class="termwheel" id="termwheel"></div>
+  <div class="hint" id="game-hint"></div>
+  <div class="tables" id="tables"></div>
+  <div class="section-title" id="sec-pantry">食材架 · 点两种食材配一道菜</div>
+  <div class="pantry" id="pantry"></div>
+  <div class="section-title" id="sec-station">灶台 · 按食谱顺序点灶台（键盘 1-4）</div>
+  <div class="stations" id="stations"></div>
+  <div class="handbar">
+    <div><b id="hand-label">手上：</b><span id="hand-slots"></span></div>
+    <div class="tray" id="tray"></div>
+    <button class="btn small" id="btn-clear-hand" onclick="clearHand()">清空手上</button>
+    <span class="muted" id="recipe-status">先选两种食材</span>
+  </div>
+  <div class="controls">
+    <button class="btn" id="btn-pause" onclick="togglePause()">暂停 (Space)</button>
+    <button class="btn" id="btn-mute" onclick="toggleMute()">静音 (M)</button>
+    <button class="btn" id="btn-restart" onclick="restartLevel()">重开本关</button>
+    <button class="btn" onclick="openModal('modal-recipe')">食谱</button>
+    <button class="btn" onclick="quitToMenu()">回菜单 (Esc)</button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-back" id="modal-how"><div class="modal"><h2 id="how-t">玩法说明</h2><div id="how-body"></div><div class="menu-row"><button class="btn primary" onclick="closeModal('modal-how')">知道了</button></div></div></div>
+<div class="modal-back" id="modal-recipe"><div class="modal"><h2 id="rec-t">食谱 · 12 道菜</h2><div class="recipe-grid" id="recipe-list"></div><div class="menu-row"><button class="btn primary" onclick="closeModal('modal-recipe')">关闭</button></div></div></div>
+<div class="modal-back" id="modal-shop"><div class="modal"><h2 id="shop-t">升级商店</h2><p class="muted" id="shop-coins"></p><div id="shop-list"></div><div class="menu-row"><button class="btn primary" onclick="closeModal('modal-shop')">关闭</button></div></div></div>
+<div class="modal-back" id="modal-end"><div class="modal center"><h2 id="end-title">本关完成！</h2><p id="end-body" style="margin:10px 0"></p><div class="menu-row"><button class="btn primary big" id="end-next" onclick="endNext()">下一关</button><button class="btn big" onclick="closeModal('modal-end');showLevelSelect()">关卡选择</button></div></div></div>
+
+<script>
+"use strict";
+
+// ---------- DATA ----------
+var TERMS=[
+["立春","spring"],["雨水","spring"],["惊蛰","spring"],["春分","spring"],["清明","spring"],["谷雨","spring"],
+["立夏","summer"],["小满","summer"],["芒种","summer"],["夏至","summer"],["小暑","summer"],["大暑","summer"],
+["立秋","autumn"],["处暑","autumn"],["白露","autumn"],["秋分","autumn"],["寒露","autumn"],["霜降","autumn"],
+["立冬","winter"],["小雪","winter"],["大雪","winter"],["冬至","winter"],["小寒","winter"],["大寒","winter"]];
+var TERM_EN=["Lichun","Yushui","Jingzhe","Chunfen","Qingming","Guyu","Lixia","Xiaoman","Mangzhong","Xiazhi","Xiaoshu","Dashu","Liqiu","Chushu","Bailu","Qiufen","Hanlu","Shuangjiang","Lidong","Xiaoxue","Daxue","Dongzhi","Xiaohan","Dahan"];
+var TERM_JA=["立春","雨水","啓蟄","春分","清明","穀雨","立夏","小満","芒種","夏至","小暑","大暑","立秋","処暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒"];
+var TERM_TW=["立春","雨水","驚蟄","春分","清明","穀雨","立夏","小滿","芒種","夏至","小暑","大暑","立秋","處暑","白露","秋分","寒露","霜降","立冬","小雪","大雪","冬至","小寒","大寒"];
+var SEASON_BG={spring:"#eef7e6",summer:"#fff3d6",autumn:"#fdeede",winter:"#e8eef7"};
+var SEASON_NAME={"zh-CN":{spring:"春季",summer:"夏季",autumn:"秋季",winter:"冬季"},"zh-TW":{spring:"春季",summer:"夏季",autumn:"秋季",winter:"冬季"},en:{spring:"Spring",summer:"Summer",autumn:"Autumn",winter:"Winter"},ja:{spring:"春",summer:"夏",autumn:"秋",winter:"冬"}};
+var ING=[
+{id:"bamboo",zh:"春笋",tw:"春筍",en:"Bamboo shoot",ja:"タケノコ",season:"spring",emoji:"🎍",color:"#7fb069"},
+{id:"shepherd",zh:"荠菜",tw:"薺菜",en:"Shepherd's purse",ja:"ナズナ",season:"spring",emoji:"🌿",color:"#5a9e4b"},
+{id:"pea",zh:"豆苗",tw:"豆苗",en:"Pea shoots",ja:"豆苗",season:"spring",emoji:"🌱",color:"#6ab04c"},
+{id:"cucumber",zh:"黄瓜",tw:"黃瓜",en:"Cucumber",ja:"キュウリ",season:"summer",emoji:"🥒",color:"#4e9b47"},
+{id:"melon",zh:"西瓜",tw:"西瓜",en:"Watermelon",ja:"スイカ",season:"summer",emoji:"🍉",color:"#e35d6a"},
+{id:"lotus",zh:"荷叶",tw:"荷葉",en:"Lotus leaf",ja:"ハスの葉",season:"summer",emoji:"🍃",color:"#3e8e5a"},
+{id:"pumpkin",zh:"南瓜",tw:"南瓜",en:"Pumpkin",ja:"カボチャ",season:"autumn",emoji:"🎃",color:"#e67e22"},
+{id:"chestnut",zh:"栗子",tw:"栗子",en:"Chestnut",ja:"栗",season:"autumn",emoji:"🌰",color:"#8d5a2b"},
+{id:"crab",zh:"蟹",tw:"蟹",en:"Crab",ja:"カニ",season:"autumn",emoji:"🦀",color:"#d35400"},
+{id:"cabbage",zh:"白菜",tw:"白菜",en:"Cabbage",ja:"白菜",season:"winter",emoji:"🥬",color:"#7fb069"},
+{id:"radish",zh:"萝卜",tw:"蘿蔔",en:"Radish",ja:"大根",season:"winter",emoji:"🥕",color:"#e67e22"},
+{id:"cured",zh:"腊肉",tw:"臘肉",en:"Cured pork",ja:"腊肉",season:"winter",emoji:"🥓",color:"#a0522d"}];
+var STATIONS=[
+{id:"chop",zh:"切菜",tw:"切菜",en:"Chop",ja:"切る",emoji:"🔪",base:2},
+{id:"boil",zh:"煮",tw:"煮",en:"Boil",ja:"煮る",emoji:"🍲",base:3},
+{id:"stirfry",zh:"炒",tw:"炒",en:"Stir-fry",ja:"炒める",emoji:"🍳",base:3},
+{id:"steam",zh:"蒸",tw:"蒸",en:"Steam",ja:"蒸す",emoji:"♨️",base:4}];
+var RECIPES=[
+{id:"pancake",zh:"春饼",tw:"春餅",en:"Spring Pancake",ja:"春餅",emoji:"🥞",ing:["pea","bamboo"],steps:["chop","stirfry"],price:12,season:"spring"},
+{id:"roll",zh:"荠菜春卷",tw:"薺菜春卷",en:"Greens Spring Roll",ja:"春巻き",emoji:"🌯",ing:["shepherd","pea"],steps:["chop","steam"],price:14,season:"spring"},
+{id:"melonsoup",zh:"西瓜凉汤",tw:"西瓜涼湯",en:"Melon Cool Soup",ja:"スイカ冷製スープ",emoji:"🍧",ing:["melon","cucumber"],steps:["chop"],price:10,season:"summer"},
+{id:"lotusporridge",zh:"荷叶粥",tw:"荷葉粥",en:"Lotus Leaf Porridge",ja:"ハスの葉粥",emoji:"🍲",ing:["lotus","cucumber"],steps:["boil"],price:11,season:"summer"},
+{id:"cucumbersalad",zh:"凉拌黄瓜",tw:"涼拌黃瓜",en:"Cucumber Salad",ja:"キュウリの和え物",emoji:"🥗",ing:["cucumber","pea"],steps:["chop"],price:9,season:"summer"},
+{id:"pumpkinsoup",zh:"南瓜羹",tw:"南瓜羹",en:"Pumpkin Soup",ja:"カボチャスープ",emoji:"🥣",ing:["pumpkin","chestnut"],steps:["boil"],price:13,season:"autumn"},
+{id:"steamedcrab",zh:"清蒸蟹",tw:"清蒸蟹",en:"Steamed Crab",ja:"蒸しガニ",emoji:"🦀",ing:["crab","pumpkin"],steps:["steam"],price:20,season:"autumn"},
+{id:"chestnutcabbage",zh:"栗子烧白菜",tw:"栗子燒白菜",en:"Chestnut Cabbage",ja:"栗と白菜の炒め物",emoji:"🍛",ing:["chestnut","cabbage"],steps:["stirfry"],price:14,season:"autumn"},
+{id:"curedrice",zh:"腊肉饭",tw:"臘肉飯",en:"Cured Pork Rice",ja:"腊肉ご飯",emoji:"🍚",ing:["cured","cabbage"],steps:["steam"],price:16,season:"winter"},
+{id:"radishsoup",zh:"萝卜汤",tw:"蘿蔔湯",en:"Radish Soup",ja:"大根スープ",emoji:"🍵",ing:["radish","cabbage"],steps:["boil"],price:11,season:"winter"},
+{id:"curedradish",zh:"腊肉炒萝卜",tw:"臘肉炒蘿蔔",en:"Cured Pork & Radish",ja:"腊肉と大根の炒め物",emoji:"🍲",ing:["cured","radish"],steps:["stirfry"],price:15,season:"winter"},
+{id:"dumpling",zh:"冬至饺子",tw:"冬至餃子",en:"Winter Dumplings",ja:"冬至餃子",emoji:"🥟",ing:["radish","bamboo"],steps:["chop","boil"],price:15,season:"winter"}];
+var I18N={
+"zh-CN":{start:"开始游戏",endless:"无尽模式",how:"玩法说明",recipe:"食谱",back:"← 返回",levelSel:"选择节气 · 24 关",shop:"升级商店",pause:"暂停 (Space)",mute:"静音 (M)",restart:"重开本关",menu:"回菜单 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 点两种食材配一道菜",stationT:"灶台 · 按食谱顺序点灶台（键盘 1-4）",target:"目标",coins:"金币",combo:"连击",modeLevel:"关卡模式",modeEndless:"无尽模式",inSeason:"当令",outSeason:"过季 +1s",pick2:"先选两种食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出锅！点成品再点客人上菜",cooking:"烹饪中…",level:"第",levelSuffix:"关",served:"已上",lost:"离开",timeUp:"时间到！",win:"本关完成！",lose:"本关失败",winEndless:"无尽结束",next:"下一关",replay:"再玩一次",toLevels:"关卡选择",stars:"星",best:"无尽最佳",howBody:"<p>1. 客人点菜：看桌上气泡，记住要的菜。</p><p>2. 配菜：点食材架两种食材，配出食谱里的菜（点食谱查看 12 道菜）。</p><p>3. 烹饪：按食谱顺序点灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等进度条走完。</p><p>4. 上菜：成品进托盘，点成品，再点对应客人。送错会扣耐心。</p><p>5. 节气是关键：当令食材做的菜多赚 50% 金币；过季食材每步慢 1 秒。顶栏会标出当前节气。</p><p>6. 目标：100 秒内上够目标人数。无人离开得 3 星。金币可在升级商店买更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程鼠标点击；键盘 1-4 选灶台，Space 暂停，M 静音，Esc 回菜单。</p>",hint1:"新手提示：先点 豆苗 + 春笋，配出 春饼，再点 切菜 → 炒，上菜给点春饼的客人。",hintSeason:"当令加成：本关是{season}季，用{season}食材做的菜多赚 50%！过季食材每步慢 1 秒。"},
+"zh-TW":{start:"開始遊戲",endless:"無盡模式",how:"玩法說明",recipe:"食譜",back:"← 返回",levelSel:"選擇節氣 · 24 關",shop:"升級商店",pause:"暫停 (Space)",mute:"靜音 (M)",restart:"重開本關",menu:"回選單 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 點兩種食材配一道菜",stationT:"灶台 · 按食譜順序點灶台（鍵盤 1-4）",target:"目標",coins:"金幣",combo:"連擊",modeLevel:"關卡模式",modeEndless:"無盡模式",inSeason:"當令",outSeason:"過季 +1s",pick2:"先選兩種食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出鍋！點成品再點客人上菜",cooking:"烹飪中…",level:"第",levelSuffix:"關",served:"已上",lost:"離開",timeUp:"時間到！",win:"本關完成！",lose:"本關失敗",winEndless:"無盡結束",next:"下一關",replay:"再玩一次",toLevels:"關卡選擇",stars:"星",best:"無盡最佳",howBody:"<p>1. 客人點菜：看桌上氣泡，記住要的菜。</p><p>2. 配菜：點食材架兩種食材，配出食譜裡的菜（點食譜查看 12 道菜）。</p><p>3. 烹飪：按食譜順序點灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等進度條走完。</p><p>4. 上菜：成品進托盤，點成品，再點對應客人。送錯會扣耐心。</p><p>5. 節氣是關鍵：當令食材做的菜多賺 50% 金幣；過季食材每步慢 1 秒。頂欄會標出當前節氣。</p><p>6. 目標：100 秒內上夠目標人數。無人離開得 3 星。金幣可在升級商店買更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程滑鼠點擊；鍵盤 1-4 選灶台，Space 暫停，M 靜音，Esc 回選單。</p>",hint1:"新手提示：先點 豆苗 + 春筍，配出 春餅，再點 切菜 → 炒，上菜給點春餅的客人。",hintSeason:"當令加成：本關是{season}季，用{season}食材做的菜多賺 50%！過季食材每步慢 1 秒。"},
+en:{start:"Start Game",endless:"Endless Mode",how:"How to Play",recipe:"Recipes",back:"← Back",levelSel:"Pick a Solar Term · 24 Levels",shop:"Upgrade Shop",pause:"Pause (Space)",mute:"Mute (M)",restart:"Restart Level",menu:"Menu (Esc)",clearHand:"Clear Hand",hand:"Hand:",pantryT:"Pantry · Tap two ingredients to make a dish",stationT:"Stations · Tap stations in recipe order (keys 1-4)",target:"Goal",coins:"Coins",combo:"Combo",modeLevel:"Level Mode",modeEndless:"Endless",inSeason:"In season",outSeason:"Out of season +1s",pick2:"Pick two ingredients first",matched:"Matched:",needStep:"Next step:",cookDone:"Ready! Tap the dish, then tap the customer.",cooking:"Cooking…",level:"Level ",levelSuffix:"",served:"Served",lost:"Left",timeUp:"Time's up!",win:"Level Complete!",lose:"Level Failed",winEndless:"Endless Over",next:"Next Level",replay:"Play Again",toLevels:"Level Select",stars:"stars",best:"Endless Best",howBody:"<p>1. Guests order: check the bubble above each table.</p><p>2. Prep: tap two ingredients in the pantry to match a recipe (see Recipes for all 12 dishes).</p><p>3. Cook: tap stations in recipe order — Chop 2s, Boil 3s, Stir-fry 3s, Steam 4s — and wait for the bar.</p><p>4. Serve: the finished dish goes to the tray. Tap it, then tap the matching guest. A wrong serve costs patience.</p><p>5. Solar terms matter: dishes made with in-season ingredients earn +50% coins; out-of-season ingredients cook 1s slower per step.</p><p>6. Goal: serve the target number of guests in 100 seconds. No guest lost = 3 stars. Spend coins on faster knives, faster stoves, calmer guests and extra tables.</p><p>Controls: mouse only; keys 1-4 pick a station, Space pauses, M mutes, Esc returns to menu.</p>",hint1:"Tip: tap Pea shoots + Bamboo shoot to make a Spring Pancake, then Chop → Stir-fry, and serve it to the guest who ordered it.",hintSeason:"Season bonus: this level is {season}. Dishes with {season} ingredients earn +50%! Out-of-season ingredients are 1s slower per step."},
+ja:{start:"ゲームスタート",endless:"エンドレス",how:"遊び方",recipe:"レシピ",back:"← 戻る",levelSel:"二十四節気を選ぶ · 24ステージ",shop:"アップグレード",pause:"一時停止 (Space)",mute:"ミュート (M)",restart:"リスタート",menu:"メニュー (Esc)",clearHand:"手札をクリア",hand:"手札：",pantryT:"食材棚 · 食材を2つ選んで料理を作る",stationT:"調理台 · レシピの順にタップ（キー 1-4）",target:"目標",coins:"コイン",combo:"コンボ",modeLevel:"ステージモード",modeEndless:"エンドレス",inSeason:"旬",outSeason:"旬外 +1秒",pick2:"まず食材を2つ選んでください",matched:"完成：",needStep:"次の手順：",cookDone:"完成！料理をタップしてからお客さんにタップ",cooking:"調理中…",level:"第",levelSuffix:"ステージ",served:"提供済み",lost:"帰った",timeUp:"時間切れ！",win:"ステージクリア！",lose:"ステージ失敗",winEndless:"エンドレス終了",next:"次のステージ",replay:"もう一度",toLevels:"ステージ選択",stars:"スター",best:"エンドレスベスト",howBody:"<p>1. 注文を確認：テーブルの上の吹き出しを見ます。</p><p>2. 下ごしらえ：食材棚から食材を2つ選び、レシピに合わせます（レシピで12品を確認）。</p><p>3. 調理：レシピの順に調理台をタップ。切る2秒、煮る3秒、炒める3秒、蒸す4秒。</p><p>4. 提供：完成した料理はトレイへ。料理をタップし、注文したお客さんをタップ。間違えると忍耐が減ります。</p><p>5. 二十四節気がカギ：旬の食材の料理はコイン+50%。旬外の食材は1工程ごとに1秒遅くなります。</p><p>6. 目標：100秒以内に目標人数へ提供。誰も帰らなければ3スター。コインで包丁・コンロ・忍耐・テーブルを強化できます。</p><p>操作：マウスのみ。キー1-4で調理台、Spaceで一時停止、Mでミュート、Escでメニューへ。</p>",hint1:"ヒント：豆苗＋タケノコで春餅を作り、切る→炒めるの順に調理して、春餅を注文したお客さんへ。",hintSeason:"旬ボーナス：このステージは{season}。{season}の食材の料理は+50%！旬外は1工程ごとに1秒遅くなります。"}};
+var LANGS=[["zh-CN","简体中文"],["zh-TW","繁體中文"],["en","English"],["ja","日本語"]];
+// ---------- SAVE ----------
+var SAVE_KEY="maodou-seasonal-kitchen-v1";
+var save={coins:0,unlocked:1,stars:{},bestEndless:0,lang:"zh-CN",up:{knife:0,stove:0,calm:0,table:0}};
+try{var _s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(_s){save.coins=_s.coins||0;save.unlocked=_s.unlocked||1;save.stars=_s.stars||{};save.bestEndless=_s.bestEndless||0;save.lang=_s.lang||"zh-CN";save.up=_s.up||save.up;}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+var lang=save.lang||"zh-CN";
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N["zh-CN"][k]||k;}
+function ingName(g){return lang==="zh-TW"?g.tw:lang==="en"?g.en:lang==="ja"?g.ja:g.zh;}
+function dishName(r){return lang==="zh-TW"?r.tw:lang==="en"?r.en:lang==="ja"?r.ja:r.zh;}
+function stationName(s){return lang==="zh-TW"?s.tw:lang==="en"?s.en:lang==="ja"?s.ja:s.zh;}
+function termName(i){return lang==="en"?TERM_EN[i]:lang==="ja"?TERM_JA[i]:lang==="zh-TW"?TERM_TW[i]:TERMS[i][0];}
+function seasonName(s){return SEASON_NAME[lang][s]||SEASON_NAME["zh-CN"][s];}
+function ingById(id){for(var i=0;i<ING.length;i++)if(ING[i].id===id)return ING[i];return null;}
+function recipeById(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)return RECIPES[i];return null;}
+function findRecipe(a,b){for(var i=0;i<RECIPES.length;i++){var r=RECIPES[i];if((r.ing[0]===a&&r.ing[1]===b)||(r.ing[0]===b&&r.ing[1]===a))return r;}return null;}
+
+// ---------- AUDIO (WebAudio synth only) ----------
+var muted=false, audioCtx=null;
+function beep(freq,dur,type,vol){if(muted)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.value=vol||0.12;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur);}catch(e){}}
+function sfx(kind){if(kind==="ding"){beep(880,0.18,"sine",0.14);setTimeout(function(){beep(1320,0.22,"sine",0.12);},90);}
+else if(kind==="serve"){beep(660,0.12,"triangle",0.14);setTimeout(function(){beep(990,0.18,"triangle",0.14);},90);}
+else if(kind==="error"){beep(160,0.25,"sawtooth",0.08);}
+else if(kind==="click"){beep(520,0.06,"sine",0.07);}
+else if(kind==="win"){beep(523,0.15,"sine",0.14);setTimeout(function(){beep(659,0.15,"sine",0.14);},130);setTimeout(function(){beep(784,0.3,"sine",0.14);},260);}}
+// ---------- NAV / I18N UI ----------
+function showScreen(id){var els=document.querySelectorAll(".screen");for(var i=0;i<els.length;i++)els[i].classList.remove("active");document.getElementById(id).classList.add("active");window.scrollTo(0,0);}
+function openModal(id){document.getElementById(id).classList.add("open");}
+function closeModal(id){document.getElementById(id).classList.remove("open");}
+function renderLangs(){var h="";for(var i=0;i<LANGS.length;i++){h+='<button class="'+(lang===LANGS[i][0]?'on':'')+'" onclick="setLang(\''+LANGS[i][0]+'\')">'+LANGS[i][1]+"</button>";}document.getElementById("langs-title").innerHTML=h;}
+function setLang(l){lang=l;save.lang=l;persist();applyI18n();renderAll();}
+function applyI18n(){
+ document.getElementById("btn-start").textContent=t("start");document.getElementById("btn-endless").textContent=t("endless");
+ document.getElementById("btn-how").textContent=t("how");document.getElementById("btn-recipe").textContent=t("recipe");
+ document.getElementById("t-sub").textContent=lang==="en"?"A cozy little kitchen through the 24 solar terms: in-season dishes earn more, out-of-season ingredients cook slower. Chop, boil, stir-fry and steam — don't keep guests waiting!":lang==="ja"?"二十四節気めぐる小さな食堂。旬の料理はお得、旬外は遅い。切る・煮る・炒める・蒸す——お客さんを待たせないで！":lang==="zh-TW"?"24 節氣輪轉的小食堂：當令食材多賺錢，過季食材慢一拍。切、煮、炒、蒸四灶齊開，別讓客人等太久！":"24 节气轮转的小食堂：当令食材多赚钱，过季食材慢一拍。切、煮、炒、蒸四灶齐开，别让客人等太久！";
+ document.getElementById("lv-back").textContent=t("back");document.getElementById("lv-title").textContent=t("levelSel");document.getElementById("lv-shop").textContent=t("shop");
+ document.getElementById("btn-pause").textContent=t("pause");document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");document.getElementById("btn-restart").textContent=t("restart");
+ document.getElementById("sec-pantry").textContent=t("pantryT");document.getElementById("sec-station").textContent=t("stationT");
+ document.getElementById("btn-clear-hand").textContent=t("clearHand");document.getElementById("hand-label").textContent=t("hand");
+ document.getElementById("how-t").textContent=t("how");document.getElementById("how-body").innerHTML=t("howBody");
+ document.getElementById("rec-t").textContent=t("recipe");document.getElementById("shop-t").textContent=t("shop");
+ document.getElementById("title-coins").textContent=t("coins")+" "+save.coins;
+ document.getElementById("title-best").textContent=t("best")+" "+save.bestEndless;
+ document.getElementById("lv-coins").textContent=t("coins")+" "+save.coins;
+ renderRecipes();renderShop();
+}
+function renderRecipes(){var h="";for(var i=0;i<RECIPES.length;i++){var r=RECIPES[i];var ings=r.ing.map(function(id){var g=ingById(id);return g.emoji+" "+ingName(g);}).join(" + ");var steps=r.steps.map(function(s){for(var j=0;j<STATIONS.length;j++)if(STATIONS[j].id===s)return stationName(STATIONS[j]);return s;}).join(" → ");h+='<div class="r"><b>'+r.emoji+" "+dishName(r)+"</b> · "+t("coins")+" "+r.price+"<br>"+ings+"<br>"+steps+" · "+seasonName(r.season)+"</div>";}document.getElementById("recipe-list").innerHTML=h;}
+var SHOP_DEFS=[
+{key:"knife",name:{"zh-CN":"快刀","zh-TW":"快刀",en:"Faster Knife",ja:"包丁を研ぐ"},desc:{"zh-CN":"切菜每级快 0.5 秒","zh-TW":"切菜每級快 0.5 秒",en:"Chop 0.5s faster per level",ja:"切る時間が0.5秒短縮"},prices:[40,80],max:2},
+{key:"stove",name:{"zh-CN":"旺灶","zh-TW":"旺灶",en:"Faster Stove",ja:"コンロ強化"},desc:{"zh-CN":"全部烹饪每级快 0.5 秒","zh-TW":"全部烹飪每級快 0.5 秒",en:"All cooking 0.5s faster per level",ja:"全ての調理が0.5秒短縮"},prices:[60,120],max:2},
+{key:"calm",name:{"zh-CN":"安抚客人","zh-TW":"安撫客人",en:"Calm Customers",ja:"お客さんを落ち着かせる"},desc:{"zh-CN":"客人耐心每级 +20%","zh-TW":"客人耐心每級 +20%",en:"Guest patience +20% per level",ja:"お客さんの忍耐+20%"},prices:[50,100],max:2},
+{key:"table",name:{"zh-CN":"加一张桌","zh-TW":"加一張桌",en:"Extra Table",ja:"テーブルを追加"},desc:{"zh-CN":"先解锁第 3 张桌，再解锁第 4 张","zh-TW":"先解鎖第 3 張桌，再解鎖第 4 張",en:"Unlock table 3, then table 4",ja:"3番目、次に4番目のテーブルを開放"},prices:[80,150],max:2}];
+function renderShop(){var el=document.getElementById("shop-list");if(!el)return;document.getElementById("shop-coins").textContent=t("coins")+": "+save.coins;var h="";for(var i=0;i<SHOP_DEFS.length;i++){var d=SHOP_DEFS[i];var lv=save.up[d.key]||0;var nm=d.name[lang]||d.name["zh-CN"];var ds=d.desc[lang]||d.desc["zh-CN"];if(lv>=d.max){h+='<div class="shop-item"><div><b>'+nm+' · Lv.'+lv+'</b><span>'+ds+" · MAX</span></div><button class=\"btn\" disabled>MAX</button></div>";}else{var p=d.prices[lv];h+='<div class="shop-item"><div><b>'+nm+' · Lv.'+lv+" → Lv."+(lv+1)+'</b><span>'+ds+"</span></div><button class=\"btn primary\" onclick=\"buyUpgrade('"+d.key+"',"+p+")\">"+p+" "+t("coins")+"</button></div>";}}el.innerHTML=h;}
+function buyUpgrade(key,price){if(save.coins<price){sfx("error");alert(lang==="en"?"Not enough coins.":lang==="ja"?"コインが足りません。":"金币不够。");return;}save.coins-=price;save.up[key]=(save.up[key]||0)+1;persist();sfx("serve");applyI18n();}
+function tableCount(){return 2+(save.up.table||0);}
+function chopTime(){return Math.max(1,2-0.5*(save.up.knife||0)-0.5*(save.up.stove||0));}
+function stationTime(st){var base=st.base;if(st.id==="chop")return chopTime();return Math.max(1,base-0.5*(save.up.stove||0));}
+function patienceMax(){return 100*(1+0.2*(save.up.calm||0));}
+// ---------- GAME STATE ----------
+var G=null, timerId=null;
+function newGameState(mode,level){return{mode:mode,level:level||1,timeLeft:100,served:0,lost:0,spawned:0,combo:0,maxCombo:0,coinsEarned:0,customers:[],hand:[],recipe:null,stepIdx:0,cooking:null,tray:[],selTray:-1,paused:false,over:false,spawnTimer:0,lastTick:Date.now()};}
+function levelTarget(n){return 4+Math.floor(n/3);}
+function levelSeason(n){return TERMS[n-1][1];}
+function showLevelSelect(){stopTimer();renderLevelGrid();applyI18n();showScreen("screen-levels");}
+function renderLevelGrid(){var h="";for(var n=1;n<=24;n++){var locked=n>save.unlocked;var stars=save.stars[n]||0;var st="";for(var s=0;s<stars;s++)st+="★";h+='<button class="'+(locked?"locked":"")+'" '+(locked?"disabled":"")+' onclick="startLevel('+n+')"><span class="nm">'+n+". "+termName(n-1)+'</span><br><span>'+seasonName(TERMS[n-1][1])+'</span><br><span class="st">'+st+"</span></button>";}document.getElementById("level-grid").innerHTML=h;}
+function startLevel(n){G=newGameState("level",n);beginGame();}
+function startEndless(){G=newGameState("endless",1);beginGame();}
+function beginGame(){
+ document.body.style.background=SEASON_BG[levelSeason(G.mode==="endless"?1:G.level)]||"#fff6e8";
+ showScreen("screen-game");renderTermWheel();renderPantry();renderStations();renderTables();renderHand();updateHUD();
+ var season=seasonName(levelSeason(G.mode==="endless"?1:G.level));
+ var hint=G.mode==="level"&&G.level===1?t("hint1"):t("hintSeason").replace(/\{season\}/g,season);
+ document.getElementById("game-hint").textContent=hint;
+ stopTimer();timerId=setInterval(tick,100);
+ if(!save._howShown){save._howShown=true;persist();openModal("modal-how");}
+}
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function renderTermWheel(){var h="";for(var i=0;i<24;i++){var cls="";if(G&&G.mode==="level"&&i===G.level-1)cls="cur";else if(G&&G.mode==="level"&&i<G.level-1)cls="done";h+="<span class='"+cls+"'>"+(i+1)+". "+termName(i)+"</span>";}document.getElementById("termwheel").innerHTML=h;}
+function renderPantry(){var season=G?levelSeason(G.mode==="endless"?1:G.level):"spring";var h="";for(var i=0;i<ING.length;i++){var g=ING[i];var inS=g.season===season;var sel=G&&G.hand.indexOf(g.id)>=0;h+='<button class="ing'+(sel?" sel":"")+'" onclick="clickIngredient(\''+g.id+'\')"><span class="e">'+g.emoji+'</span>'+ingName(g)+'<br><span class="tag '+(inS?"in":"out")+'">'+(inS?t("inSeason"):t("outSeason"))+"</span></button>";}document.getElementById("pantry").innerHTML=h;}
+function renderStations(){var h="";for(var i=0;i<STATIONS.length;i++){var s=STATIONS[i];var busy=G&&G.cooking&&G.cooking.station===s.id;var pct=0,rem="";if(busy){pct=Math.round((1-G.cooking.remaining/G.cooking.total)*100);rem=(G.cooking.remaining).toFixed(1)+"s";}h+='<button class="station'+(busy?" busy":"")+'" onclick="clickStation(\''+s.id+'\')"><div class="sicon">'+s.emoji+'</div><div class="sname">'+(i+1)+". "+stationName(s)+'</div><div class="stime">'+stationTime(s).toFixed(1)+"s"+(busy?" · "+rem:"")+'</div>'+(busy?'<div class="pbar"><i style="width:'+pct+'%"></i></div>':"")+"</button>";}document.getElementById("stations").innerHTML=h;}
+function renderTables(){var el=document.getElementById("tables");var n=tableCount();var h="";for(var i=0;i<n;i++){var c=G?G.customers[i]:null;if(!c){h+='<div class="table empty" onclick="clickTable('+i+')"><div class="face">🪑</div><div class="muted">'+(lang==="en"?"Empty table":lang==="ja"?"空席":"空桌")+"</div></div>";continue;}
+ var r=recipeById(c.dishId);var pct=Math.max(0,Math.round(c.patience/c.maxPatience*100));
+ h+='<div class="table" onclick="clickTable('+i+')"><div class="face">🧑</div><div class="order">'+r.emoji+'</div><div class="dishname">'+dishName(r)+'</div><div class="pbar"><i class="'+(pct<30?"low":"")+'" style="width:'+pct+'%"></i></div><div class="patience-num">'+Math.ceil(c.patience)+"%</div></div>";}
+ el.innerHTML=h;}
+function renderHand(){var slots="";if(!G||G.hand.length===0)slots='<span class="muted">—</span>';else slots=G.hand.map(function(id){var g=ingById(id);return g.emoji+" "+ingName(g);}).join(" + ");
+ document.getElementById("hand-slots").innerHTML=slots;
+ var status=document.getElementById("recipe-status");
+ if(G&&G.cooking){status.textContent=t("cooking");}
+ else if(G&&G.recipe){var r=G.recipe;var next=r.steps[G.stepIdx];var sn="";for(var i=0;i<STATIONS.length;i++)if(STATIONS[i].id===next)sn=stationName(STATIONS[i]);status.textContent=t("matched")+" "+r.emoji+" "+dishName(r)+" · "+t("needStep")+" "+sn;}
+ else status.textContent=t("pick2");
+ var tray=document.getElementById("tray");var th="";
+ if(G){for(var i=0;i<G.tray.length;i++){var d=recipeById(G.tray[i]);th+='<button class="dish'+(G.selTray===i?" sel":"")+'" onclick="selectTray('+i+')"><span class="e">'+d.emoji+'</span>'+dishName(d)+"</button>";}}
+ tray.innerHTML=th||'<span class="muted">'+(lang==="en"?"Tray is empty":lang==="ja"?"トレイは空です":"托盘是空的")+"</span>";
+}
+function updateHUD(){if(!G)return;var lv=G.mode==="endless"?"∞":G.level;var term=G.mode==="endless"?termName(0):termName(G.level-1);
+ document.getElementById("hud-level").textContent=(G.mode==="endless"?t("modeEndless"):t("level")+lv+t("levelSuffix"))+" · "+term;
+ document.getElementById("hud-time").textContent=G.mode==="endless"?"∞":Math.max(0,Math.ceil(G.timeLeft))+"s";
+ document.getElementById("hud-time").className="pill"+(G.mode==="level"&&G.timeLeft<=15?" warn":"");
+ var tgt=G.mode==="endless"?G.served:levelTarget(G.level);
+ document.getElementById("hud-target").textContent=t("target")+" "+G.served+" / "+tgt;
+ document.getElementById("hud-coins").textContent=t("coins")+" "+save.coins+" (+ "+G.coinsEarned+")";
+ document.getElementById("hud-combo").textContent=t("combo")+" x"+G.combo;
+ document.getElementById("hud-mode").textContent=G.mode==="endless"?t("modeEndless"):t("modeLevel");
+ document.getElementById("title-coins").textContent=t("coins")+" "+save.coins;
+}
+
+// ---------- INTERACTIONS ----------
+function clickIngredient(id){if(!G||G.over||G.paused)return;if(G.cooking)return;sfx("click");var ix=G.hand.indexOf(id);if(ix>=0){G.hand.splice(ix,1);}else{if(G.hand.length>=2){sfx("error");return;}G.hand.push(id);}
+ if(G.hand.length===2){G.recipe=findRecipe(G.hand[0],G.hand[1]);G.stepIdx=0;if(!G.recipe){sfx("error");document.getElementById("recipe-status").textContent=lang==="en"?"No such recipe — try another pair.":lang==="ja"?"その組み合わせのレシピはありません。":lang==="zh-TW"?"沒有這道菜，換一對食材試試。":"这对食材做不出菜，换一对试试。";}}
+ else{G.recipe=null;G.stepIdx=0;}
+ renderPantry();renderHand();}
+function clearHand(){if(!G||G.cooking)return;G.hand=[];G.recipe=null;G.stepIdx=0;G.selTray=-1;renderPantry();renderHand();}
+function outSeasonPenalty(recipe){if(!recipe)return 0;var season=levelSeason(G.mode==="endless"?1:G.level);var pen=0;for(var i=0;i<recipe.ing.length;i++){if(ingById(recipe.ing[i]).season!==season)pen+=1;}return pen;}
+function clickStation(stId){if(!G||G.over||G.paused)return;if(!G.recipe){sfx("error");return;}if(G.cooking){sfx("error");return;}
+ var need=G.recipe.steps[G.stepIdx];if(stId!==need){sfx("error");return;}
+ var st=null;for(var i=0;i<STATIONS.length;i++)if(STATIONS[i].id===stId)st=STATIONS[i];
+ var total=stationTime(st)+outSeasonPenalty(G.recipe);
+ G.cooking={recipeId:G.recipe.id,stepIdx:G.stepIdx,station:stId,remaining:total,total:total};
+ sfx("click");renderStations();renderHand();}
+function selectTray(i){if(!G||G.over||G.paused)return;G.selTray=(G.selTray===i?-1:i);sfx("click");renderHand();}
+function clickTable(i){if(!G||G.over||G.paused)return;var c=G.customers[i];if(!c)return;
+ if(G.selTray<0){sfx("error");return;}
+ var dishId=G.tray[G.selTray];if(dishId===c.dishId){serveDish(i);}else{c.patience-=20;G.combo=0;sfx("error");renderTables();updateHUD();}}
+function serveDish(i){var c=G.customers[i];var r=recipeById(c.dishId);var season=levelSeason(G.mode==="endless"?1:G.level);var bonus=r.season===season;var price=r.price+(bonus?Math.round(r.price*0.5):0);
+ // combo bonus: every 3 combo +2
+ var comboBonus=G.combo>=3?2:0;price+=comboBonus;
+ save.coins+=price;G.coinsEarned+=price;G.served++;G.combo++;if(G.combo>G.maxCombo)G.maxCombo=G.combo;
+ G.tray.splice(G.selTray,1);G.selTray=-1;G.customers.splice(i,1);
+ sfx("serve");floatCoin("+"+price+" "+t("coins")+(bonus?" · "+t("inSeason"):""));
+ persist();renderTables();renderHand();updateHUD();
+ if(G.mode==="level"&&G.served>=levelTarget(G.level)){endLevel(true);}}
+function floatCoin(txt){var d=document.createElement("div");d.className="float-coin";d.textContent=txt;d.style.left=(window.innerWidth/2-60)+"px";d.style.top="140px";document.body.appendChild(d);setTimeout(function(){d.remove();},1200);}
+function spawnCustomer(){if(!G||G.over)return;if(G.customers.length>=tableCount())return;
+ if(G.mode==="level"){var totalNeeded=levelTarget(G.level)+3;if(G.spawned>=totalNeeded)return;}
+ var pool=RECIPES.filter(function(r){if(G.mode==="level"&&G.level<7&&r.steps.length>1)return false;return true;});
+ // bias to in-season dishes
+ var season=levelSeason(G.mode==="endless"?1:G.level);var inS=pool.filter(function(r){return r.season===season;});
+ var pick=(inS.length&&Math.random()<0.6)?inS[Math.floor(Math.random()*inS.length)]:pool[Math.floor(Math.random()*pool.length)];
+ var maxP=patienceMax();G.customers.push({dishId:pick.id,patience:maxP,maxPatience:maxP});G.spawned++;renderTables();}
+function tick(){if(!G||G.over||G.paused)return;var now=Date.now();var dt=(now-G.lastTick)/1000;G.lastTick=now;if(dt>0.5)dt=0.5;
+ if(G.mode==="level"){G.timeLeft-=dt;if(G.timeLeft<=0){G.timeLeft=0;updateHUD();endLevel(G.served>=levelTarget(G.level));return;}}
+ G.spawnTimer+=dt;if(G.spawnTimer>=3.5){G.spawnTimer=0;spawnCustomer();}
+ if(G.cooking){G.cooking.remaining-=dt;if(G.cooking.remaining<=0){var done=G.cooking;var rec=recipeById(done.recipeId);G.stepIdx++;G.cooking=null;sfx("ding");
+  if(G.stepIdx>=rec.steps.length){if(G.tray.length<3){G.tray.push(rec.id);}G.hand=[];G.recipe=null;G.stepIdx=0;document.getElementById("recipe-status").textContent=t("cookDone");}
+  renderStations();renderHand();}else{renderStations();}}
+ var drain=2.0+(G.mode==="level"?G.level*0.12:Math.min(2.5,G.served*0.08));
+ for(var i=G.customers.length-1;i>=0;i--){G.customers[i].patience-=drain*dt*10*0.1;if(G.customers[i].patience<=0){G.customers.splice(i,1);G.lost++;G.combo=0;sfx("error");
+  if(G.mode==="endless"&&G.lost>=3){endEndless();return;}}}
+ renderTables();updateHUD();}
+function endLevel(won){if(!G||G.over)return;G.over=true;stopTimer();
+ if(won){var stars=G.lost===0?3:(G.lost===1?2:1);if(!save.stars[G.level]||save.stars[G.level]<stars)save.stars[G.level]=stars;if(G.level<24&&save.unlocked<G.level+1)save.unlocked=G.level+1;if(G.level===24){/* win screen handled below */}
+  persist();sfx("win");
+  document.getElementById("end-title").textContent=G.level===24?(lang==="en"?"You finished all 24 solar terms!":lang==="ja"?"二十四節気コンプリート！":lang==="zh-TW"?"24 節氣全部通關！":"24 节气全部通关！"):t("win");
+  document.getElementById("end-body").innerHTML="★".repeat(stars)+"☆".repeat(3-stars)+"<br>"+t("served")+": "+G.served+" · "+t("lost")+": "+G.lost+" · "+t("coins")+" +"+G.coinsEarned+"<br>"+(G.level===24?(lang==="en"?"Win screen: thank you for playing all 24 terms!":lang==="ja"?"全24節気を制覇しました！":lang==="zh-TW"?"通關畫面：謝謝你走完 24 節氣！":"通关画面：谢谢你走完 24 节气！"):"");
+  document.getElementById("end-next").textContent=G.level===24?t("toLevels"):t("next");document.getElementById("end-next").onclick=function(){closeModal("modal-end");if(G.level<24)startLevel(G.level+1);else showLevelSelect();};
+ }else{document.getElementById("end-title").textContent=t("lose");document.getElementById("end-body").innerHTML=t("timeUp")+"<br>"+t("served")+": "+G.served+" / "+levelTarget(G.level)+" · "+t("lost")+": "+G.lost+"<br>"+t("coins")+" +"+G.coinsEarned;
+  document.getElementById("end-next").textContent=t("replay");document.getElementById("end-next").onclick=function(){closeModal("modal-end");startLevel(G.level);};}
+ openModal("modal-end");applyI18n();}
+function endEndless(){if(!G||G.over)return;G.over=true;stopTimer();if(G.served>save.bestEndless){save.bestEndless=G.served;persist();}
+ document.getElementById("end-title").textContent=t("winEndless");
+ document.getElementById("end-body").innerHTML=t("served")+": "+G.served+" · "+t("best")+": "+save.bestEndless+" · "+t("coins")+" +"+G.coinsEarned;
+ document.getElementById("end-next").textContent=t("replay");document.getElementById("end-next").onclick=function(){closeModal("modal-end");startEndless();};
+ openModal("modal-end");sfx("win");}
+function endNext(){/* set dynamically in endLevel */ closeModal("modal-end");showLevelSelect();}
+function togglePause(){if(!G)return;G.paused=!G.paused;G.lastTick=Date.now();document.getElementById("btn-pause").textContent=G.paused?(lang==="en"?"Resume":lang==="ja"?"再開":lang==="zh-TW"?"繼續":"继续"):t("pause");if(G.paused)sfx("click");}
+function toggleMute(){muted=!muted;document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");}
+function restartLevel(){if(!G)return;if(G.mode==="endless")startEndless();else startLevel(G.level);}
+function quitToMenu(){stopTimer();G=null;document.body.style.background="";showScreen("screen-title");applyI18n();}
+function renderAll(){renderLangs();applyI18n();if(G){renderTermWheel();renderPantry();renderStations();renderTables();renderHand();updateHUD();}}
+document.addEventListener("keydown",function(e){
+ if(document.getElementById("screen-game").classList.contains("active")&&G){
+  if(e.key>="1"&&e.key<="4"){var idx=parseInt(e.key,10)-1;if(STATIONS[idx])clickStation(STATIONS[idx].id);}
+  else if(e.code==="Space"){e.preventDefault();togglePause();}
+  else if(e.key==="m"||e.key==="M"){toggleMute();}
+  else if(e.key==="Escape"){quitToMenu();}
+ }});
+renderAll();
+</script>
+</body>
+</html>
