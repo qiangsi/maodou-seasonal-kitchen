@@ -85,6 +85,10 @@ button:hover{filter:brightness(1.06)} button:active{transform:scale(.97)}
 .recipe-grid .r{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13px;line-height:1.6}
 .float-coin{position:fixed;z-index:99;font-weight:900;color:#b7791f;font-size:20px;pointer-events:none;animation:floatUp 1.1s ease-out forwards}
 @keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-46px)}}
+.float-coin.err{color:var(--red)}
+.pause-banner{display:none;background:#fdecea;border:2px solid var(--red);color:var(--red);border-radius:12px;padding:10px 12px;font-weight:800;font-size:16px;text-align:center;margin-bottom:10px}
+.pause-banner.show{display:block}
+@media(max-height:800px){.screen{padding:10px 12px 16px}.logo{font-size:20px}.hero{padding:14px 12px}.hero .emoji-big{font-size:44px}.hero h1{font-size:26px}.table{min-height:118px;padding:7px}.table .face{font-size:28px}.table .order{font-size:22px;margin:2px 0}.station{min-height:86px;padding:8px 6px}.station .sicon{font-size:22px}.pantry .ing .e{font-size:20px}.pantry .ing{padding:6px 4px}.hud{padding:7px 10px;margin-bottom:7px}.termwheel{padding:5px;margin-bottom:7px}.hint{padding:7px 10px;margin-bottom:7px}.section-title{margin:8px 0 4px}}
 .center{text-align:center}
 .muted{color:var(--muted);font-size:13px;line-height:1.6}
 .kbd{background:#eee;border:1px solid #ccc;border-bottom-width:2px;border-radius:5px;padding:1px 6px;font-size:12px}
@@ -135,6 +139,7 @@ button:hover{filter:brightness(1.06)} button:active{transform:scale(.97)}
     <span class="pill" id="hud-combo">连击 x0</span>
     <span class="pill" id="hud-mode">关卡模式</span>
   </div>
+  <div class="pause-banner" id="pause-banner">已暂停</div>
   <div class="termwheel" id="termwheel"></div>
   <div class="hint" id="game-hint"></div>
   <div class="tables" id="tables"></div>
@@ -209,10 +214,10 @@ var RECIPES=[
 {id:"curedradish",zh:"腊肉炒萝卜",tw:"臘肉炒蘿蔔",en:"Cured Pork & Radish",ja:"腊肉と大根の炒め物",emoji:"🍲",ing:["cured","radish"],steps:["stirfry"],price:15,season:"winter"},
 {id:"dumpling",zh:"冬至饺子",tw:"冬至餃子",en:"Winter Dumplings",ja:"冬至餃子",emoji:"🥟",ing:["radish","bamboo"],steps:["chop","boil"],price:15,season:"winter"}];
 var I18N={
-"zh-CN":{start:"开始游戏",endless:"无尽模式",how:"玩法说明",recipe:"食谱",back:"← 返回",levelSel:"选择节气 · 24 关",shop:"升级商店",pause:"暂停 (Space)",mute:"静音 (M)",restart:"重开本关",menu:"回菜单 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 点两种食材配一道菜",stationT:"灶台 · 按食谱顺序点灶台（键盘 1-4）",target:"目标",coins:"金币",combo:"连击",modeLevel:"关卡模式",modeEndless:"无尽模式",inSeason:"当令",outSeason:"过季 +1s",pick2:"先选两种食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出锅！点成品再点客人上菜",cooking:"烹饪中…",level:"第",levelSuffix:"关",served:"已上",lost:"离开",timeUp:"时间到！",win:"本关完成！",lose:"本关失败",winEndless:"无尽结束",next:"下一关",replay:"再玩一次",toLevels:"关卡选择",stars:"星",best:"无尽最佳",howBody:"<p>1. 客人点菜：看桌上气泡，记住要的菜。</p><p>2. 配菜：点食材架两种食材，配出食谱里的菜（点食谱查看 12 道菜）。</p><p>3. 烹饪：按食谱顺序点灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等进度条走完。</p><p>4. 上菜：成品进托盘，点成品，再点对应客人。送错会扣耐心。</p><p>5. 节气是关键：当令食材做的菜多赚 50% 金币；过季食材每步慢 1 秒。顶栏会标出当前节气。</p><p>6. 目标：100 秒内上够目标人数。无人离开得 3 星。金币可在升级商店买更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程鼠标点击；键盘 1-4 选灶台，Space 暂停，M 静音，Esc 回菜单。</p>",hint1:"新手提示：先点 豆苗 + 春笋，配出 春饼，再点 切菜 → 炒，上菜给点春饼的客人。",hintSeason:"当令加成：本关是{season}季，用{season}食材做的菜多赚 50%！过季食材每步慢 1 秒。"},
-"zh-TW":{start:"開始遊戲",endless:"無盡模式",how:"玩法說明",recipe:"食譜",back:"← 返回",levelSel:"選擇節氣 · 24 關",shop:"升級商店",pause:"暫停 (Space)",mute:"靜音 (M)",restart:"重開本關",menu:"回選單 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 點兩種食材配一道菜",stationT:"灶台 · 按食譜順序點灶台（鍵盤 1-4）",target:"目標",coins:"金幣",combo:"連擊",modeLevel:"關卡模式",modeEndless:"無盡模式",inSeason:"當令",outSeason:"過季 +1s",pick2:"先選兩種食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出鍋！點成品再點客人上菜",cooking:"烹飪中…",level:"第",levelSuffix:"關",served:"已上",lost:"離開",timeUp:"時間到！",win:"本關完成！",lose:"本關失敗",winEndless:"無盡結束",next:"下一關",replay:"再玩一次",toLevels:"關卡選擇",stars:"星",best:"無盡最佳",howBody:"<p>1. 客人點菜：看桌上氣泡，記住要的菜。</p><p>2. 配菜：點食材架兩種食材，配出食譜裡的菜（點食譜查看 12 道菜）。</p><p>3. 烹飪：按食譜順序點灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等進度條走完。</p><p>4. 上菜：成品進托盤，點成品，再點對應客人。送錯會扣耐心。</p><p>5. 節氣是關鍵：當令食材做的菜多賺 50% 金幣；過季食材每步慢 1 秒。頂欄會標出當前節氣。</p><p>6. 目標：100 秒內上夠目標人數。無人離開得 3 星。金幣可在升級商店買更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程滑鼠點擊；鍵盤 1-4 選灶台，Space 暫停，M 靜音，Esc 回選單。</p>",hint1:"新手提示：先點 豆苗 + 春筍，配出 春餅，再點 切菜 → 炒，上菜給點春餅的客人。",hintSeason:"當令加成：本關是{season}季，用{season}食材做的菜多賺 50%！過季食材每步慢 1 秒。"},
-en:{start:"Start Game",endless:"Endless Mode",how:"How to Play",recipe:"Recipes",back:"← Back",levelSel:"Pick a Solar Term · 24 Levels",shop:"Upgrade Shop",pause:"Pause (Space)",mute:"Mute (M)",restart:"Restart Level",menu:"Menu (Esc)",clearHand:"Clear Hand",hand:"Hand:",pantryT:"Pantry · Tap two ingredients to make a dish",stationT:"Stations · Tap stations in recipe order (keys 1-4)",target:"Goal",coins:"Coins",combo:"Combo",modeLevel:"Level Mode",modeEndless:"Endless",inSeason:"In season",outSeason:"Out of season +1s",pick2:"Pick two ingredients first",matched:"Matched:",needStep:"Next step:",cookDone:"Ready! Tap the dish, then tap the customer.",cooking:"Cooking…",level:"Level ",levelSuffix:"",served:"Served",lost:"Left",timeUp:"Time's up!",win:"Level Complete!",lose:"Level Failed",winEndless:"Endless Over",next:"Next Level",replay:"Play Again",toLevels:"Level Select",stars:"stars",best:"Endless Best",howBody:"<p>1. Guests order: check the bubble above each table.</p><p>2. Prep: tap two ingredients in the pantry to match a recipe (see Recipes for all 12 dishes).</p><p>3. Cook: tap stations in recipe order — Chop 2s, Boil 3s, Stir-fry 3s, Steam 4s — and wait for the bar.</p><p>4. Serve: the finished dish goes to the tray. Tap it, then tap the matching guest. A wrong serve costs patience.</p><p>5. Solar terms matter: dishes made with in-season ingredients earn +50% coins; out-of-season ingredients cook 1s slower per step.</p><p>6. Goal: serve the target number of guests in 100 seconds. No guest lost = 3 stars. Spend coins on faster knives, faster stoves, calmer guests and extra tables.</p><p>Controls: mouse only; keys 1-4 pick a station, Space pauses, M mutes, Esc returns to menu.</p>",hint1:"Tip: tap Pea shoots + Bamboo shoot to make a Spring Pancake, then Chop → Stir-fry, and serve it to the guest who ordered it.",hintSeason:"Season bonus: this level is {season}. Dishes with {season} ingredients earn +50%! Out-of-season ingredients are 1s slower per step."},
-ja:{start:"ゲームスタート",endless:"エンドレス",how:"遊び方",recipe:"レシピ",back:"← 戻る",levelSel:"二十四節気を選ぶ · 24ステージ",shop:"アップグレード",pause:"一時停止 (Space)",mute:"ミュート (M)",restart:"リスタート",menu:"メニュー (Esc)",clearHand:"手札をクリア",hand:"手札：",pantryT:"食材棚 · 食材を2つ選んで料理を作る",stationT:"調理台 · レシピの順にタップ（キー 1-4）",target:"目標",coins:"コイン",combo:"コンボ",modeLevel:"ステージモード",modeEndless:"エンドレス",inSeason:"旬",outSeason:"旬外 +1秒",pick2:"まず食材を2つ選んでください",matched:"完成：",needStep:"次の手順：",cookDone:"完成！料理をタップしてからお客さんにタップ",cooking:"調理中…",level:"第",levelSuffix:"ステージ",served:"提供済み",lost:"帰った",timeUp:"時間切れ！",win:"ステージクリア！",lose:"ステージ失敗",winEndless:"エンドレス終了",next:"次のステージ",replay:"もう一度",toLevels:"ステージ選択",stars:"スター",best:"エンドレスベスト",howBody:"<p>1. 注文を確認：テーブルの上の吹き出しを見ます。</p><p>2. 下ごしらえ：食材棚から食材を2つ選び、レシピに合わせます（レシピで12品を確認）。</p><p>3. 調理：レシピの順に調理台をタップ。切る2秒、煮る3秒、炒める3秒、蒸す4秒。</p><p>4. 提供：完成した料理はトレイへ。料理をタップし、注文したお客さんをタップ。間違えると忍耐が減ります。</p><p>5. 二十四節気がカギ：旬の食材の料理はコイン+50%。旬外の食材は1工程ごとに1秒遅くなります。</p><p>6. 目標：100秒以内に目標人数へ提供。誰も帰らなければ3スター。コインで包丁・コンロ・忍耐・テーブルを強化できます。</p><p>操作：マウスのみ。キー1-4で調理台、Spaceで一時停止、Mでミュート、Escでメニューへ。</p>",hint1:"ヒント：豆苗＋タケノコで春餅を作り、切る→炒めるの順に調理して、春餅を注文したお客さんへ。",hintSeason:"旬ボーナス：このステージは{season}。{season}の食材の料理は+50%！旬外は1工程ごとに1秒遅くなります。"}};
+"zh-CN":{start:"开始游戏",endless:"无尽模式",how:"玩法说明",recipe:"食谱",back:"← 返回",levelSel:"选择节气 · 24 关",shop:"升级商店",pause:"暂停 (Space)",mute:"静音 (M)",restart:"重开本关",menu:"回菜单 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 点两种食材配一道菜",stationT:"灶台 · 按食谱顺序点灶台（键盘 1-4）",target:"目标",coins:"金币",combo:"连击",modeLevel:"关卡模式",modeEndless:"无尽模式",inSeason:"当令",outSeason:"过季 +1s",pick2:"先选两种食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出锅！点成品再点客人上菜",cooking:"烹饪中…",level:"第",levelSuffix:"关",served:"已上",lost:"离开",timeUp:"时间到！",win:"本关完成！",lose:"本关失败",winEndless:"无尽结束",next:"下一关",replay:"再玩一次",toLevels:"关卡选择",stars:"星",best:"无尽最佳",howBody:"<p>1. 客人点菜：看桌上气泡，记住要的菜。</p><p>2. 配菜：点食材架两种食材，配出食谱里的菜（点食谱查看 12 道菜）。</p><p>3. 烹饪：按食谱顺序点灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等进度条走完。</p><p>4. 上菜：成品进托盘，点成品，再点对应客人。送错会扣耐心。</p><p>5. 节气是关键：当令食材做的菜多赚 50% 金币；过季食材每步慢 1 秒。顶栏会标出当前节气。</p><p>6. 目标：100 秒内上够目标人数。无人离开得 3 星。金币可在升级商店买更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程鼠标点击；键盘 1-4 选灶台，Space 暂停，M 静音，Esc 回菜单。</p>",hint1:"新手提示：先点 豆苗 + 春笋，配出 春饼，再点 切菜 → 炒，上菜给点春饼的客人。",hintSeason:"当令加成：本关是{season}季，用{season}食材做的菜多赚 50%！过季食材每步慢 1 秒。",wrongDish:"送错菜了！耐心 -20",selectDish:"请先点托盘里的菜，再点客人",paused:"已暂停 · 点暂停继续"},
+"zh-TW":{start:"開始遊戲",endless:"無盡模式",how:"玩法說明",recipe:"食譜",back:"← 返回",levelSel:"選擇節氣 · 24 關",shop:"升級商店",pause:"暫停 (Space)",mute:"靜音 (M)",restart:"重開本關",menu:"回選單 (Esc)",clearHand:"清空手上",hand:"手上：",pantryT:"食材架 · 點兩種食材配一道菜",stationT:"灶台 · 按食譜順序點灶台（鍵盤 1-4）",target:"目標",coins:"金幣",combo:"連擊",modeLevel:"關卡模式",modeEndless:"無盡模式",inSeason:"當令",outSeason:"過季 +1s",pick2:"先選兩種食材",matched:"已配出：",needStep:"下一步：去",cookDone:"出鍋！點成品再點客人上菜",cooking:"烹飪中…",level:"第",levelSuffix:"關",served:"已上",lost:"離開",timeUp:"時間到！",win:"本關完成！",lose:"本關失敗",winEndless:"無盡結束",next:"下一關",replay:"再玩一次",toLevels:"關卡選擇",stars:"星",best:"無盡最佳",howBody:"<p>1. 客人點菜：看桌上氣泡，記住要的菜。</p><p>2. 配菜：點食材架兩種食材，配出食譜裡的菜（點食譜查看 12 道菜）。</p><p>3. 烹飪：按食譜順序點灶台：切菜 2 秒、煮 3 秒、炒 3 秒、蒸 4 秒，等進度條走完。</p><p>4. 上菜：成品進托盤，點成品，再點對應客人。送錯會扣耐心。</p><p>5. 節氣是關鍵：當令食材做的菜多賺 50% 金幣；過季食材每步慢 1 秒。頂欄會標出當前節氣。</p><p>6. 目標：100 秒內上夠目標人數。無人離開得 3 星。金幣可在升級商店買更快的刀、更快的灶、更耐心的客人和更多桌子。</p><p>操作：全程滑鼠點擊；鍵盤 1-4 選灶台，Space 暫停，M 靜音，Esc 回選單。</p>",hint1:"新手提示：先點 豆苗 + 春筍，配出 春餅，再點 切菜 → 炒，上菜給點春餅的客人。",hintSeason:"當令加成：本關是{season}季，用{season}食材做的菜多賺 50%！過季食材每步慢 1 秒。",wrongDish:"送錯菜了！耐心 -20",selectDish:"請先點托盤裡的菜，再點客人",paused:"已暫停 · 點暫停繼續"},
+en:{start:"Start Game",endless:"Endless Mode",how:"How to Play",recipe:"Recipes",back:"← Back",levelSel:"Pick a Solar Term · 24 Levels",shop:"Upgrade Shop",pause:"Pause (Space)",mute:"Mute (M)",restart:"Restart Level",menu:"Menu (Esc)",clearHand:"Clear Hand",hand:"Hand:",pantryT:"Pantry · Tap two ingredients to make a dish",stationT:"Stations · Tap stations in recipe order (keys 1-4)",target:"Goal",coins:"Coins",combo:"Combo",modeLevel:"Level Mode",modeEndless:"Endless",inSeason:"In season",outSeason:"Out of season +1s",pick2:"Pick two ingredients first",matched:"Matched:",needStep:"Next step:",cookDone:"Ready! Tap the dish, then tap the customer.",cooking:"Cooking…",level:"Level ",levelSuffix:"",served:"Served",lost:"Left",timeUp:"Time's up!",win:"Level Complete!",lose:"Level Failed",winEndless:"Endless Over",next:"Next Level",replay:"Play Again",toLevels:"Level Select",stars:"stars",best:"Endless Best",howBody:"<p>1. Guests order: check the bubble above each table.</p><p>2. Prep: tap two ingredients in the pantry to match a recipe (see Recipes for all 12 dishes).</p><p>3. Cook: tap stations in recipe order — Chop 2s, Boil 3s, Stir-fry 3s, Steam 4s — and wait for the bar.</p><p>4. Serve: the finished dish goes to the tray. Tap it, then tap the matching guest. A wrong serve costs patience.</p><p>5. Solar terms matter: dishes made with in-season ingredients earn +50% coins; out-of-season ingredients cook 1s slower per step.</p><p>6. Goal: serve the target number of guests in 100 seconds. No guest lost = 3 stars. Spend coins on faster knives, faster stoves, calmer guests and extra tables.</p><p>Controls: mouse only; keys 1-4 pick a station, Space pauses, M mutes, Esc returns to menu.</p>",hint1:"Tip: tap Pea shoots + Bamboo shoot to make a Spring Pancake, then Chop → Stir-fry, and serve it to the guest who ordered it.",hintSeason:"Season bonus: this level is {season}. Dishes with {season} ingredients earn +50%! Out-of-season ingredients are 1s slower per step.",wrongDish:"Wrong dish! Patience -20",selectDish:"Tap a dish in the tray first, then tap the guest",paused:"Paused · press Pause to resume"},
+ja:{start:"ゲームスタート",endless:"エンドレス",how:"遊び方",recipe:"レシピ",back:"← 戻る",levelSel:"二十四節気を選ぶ · 24ステージ",shop:"アップグレード",pause:"一時停止 (Space)",mute:"ミュート (M)",restart:"リスタート",menu:"メニュー (Esc)",clearHand:"手札をクリア",hand:"手札：",pantryT:"食材棚 · 食材を2つ選んで料理を作る",stationT:"調理台 · レシピの順にタップ（キー 1-4）",target:"目標",coins:"コイン",combo:"コンボ",modeLevel:"ステージモード",modeEndless:"エンドレス",inSeason:"旬",outSeason:"旬外 +1秒",pick2:"まず食材を2つ選んでください",matched:"完成：",needStep:"次の手順：",cookDone:"完成！料理をタップしてからお客さんにタップ",cooking:"調理中…",level:"第",levelSuffix:"ステージ",served:"提供済み",lost:"帰った",timeUp:"時間切れ！",win:"ステージクリア！",lose:"ステージ失敗",winEndless:"エンドレス終了",next:"次のステージ",replay:"もう一度",toLevels:"ステージ選択",stars:"スター",best:"エンドレスベスト",howBody:"<p>1. 注文を確認：テーブルの上の吹き出しを見ます。</p><p>2. 下ごしらえ：食材棚から食材を2つ選び、レシピに合わせます（レシピで12品を確認）。</p><p>3. 調理：レシピの順に調理台をタップ。切る2秒、煮る3秒、炒める3秒、蒸す4秒。</p><p>4. 提供：完成した料理はトレイへ。料理をタップし、注文したお客さんをタップ。間違えると忍耐が減ります。</p><p>5. 二十四節気がカギ：旬の食材の料理はコイン+50%。旬外の食材は1工程ごとに1秒遅くなります。</p><p>6. 目標：100秒以内に目標人数へ提供。誰も帰らなければ3スター。コインで包丁・コンロ・忍耐・テーブルを強化できます。</p><p>操作：マウスのみ。キー1-4で調理台、Spaceで一時停止、Mでミュート、Escでメニューへ。</p>",hint1:"ヒント：豆苗＋タケノコで春餅を作り、切る→炒めるの順に調理して、春餅を注文したお客さんへ。",hintSeason:"旬ボーナス：このステージは{season}。{season}の食材の料理は+50%！旬外は1工程ごとに1秒遅くなります。",wrongDish:"違う料理です！忍耐 -20",selectDish:"トレイの料理を先にタップしてから、お客さんをタップしてください",paused:"一時停止中 · 再開するには一時停止を押してください"}};
 var LANGS=[["zh-CN","简体中文"],["zh-TW","繁體中文"],["en","English"],["ja","日本語"]];
 // ---------- SAVE ----------
 var SAVE_KEY="maodou-seasonal-kitchen-v1";
@@ -250,6 +255,7 @@ function applyI18n(){
  document.getElementById("t-sub").textContent=lang==="en"?"A cozy little kitchen through the 24 solar terms: in-season dishes earn more, out-of-season ingredients cook slower. Chop, boil, stir-fry and steam — don't keep guests waiting!":lang==="ja"?"二十四節気めぐる小さな食堂。旬の料理はお得、旬外は遅い。切る・煮る・炒める・蒸す——お客さんを待たせないで！":lang==="zh-TW"?"24 節氣輪轉的小食堂：當令食材多賺錢，過季食材慢一拍。切、煮、炒、蒸四灶齊開，別讓客人等太久！":"24 节气轮转的小食堂：当令食材多赚钱，过季食材慢一拍。切、煮、炒、蒸四灶齐开，别让客人等太久！";
  document.getElementById("lv-back").textContent=t("back");document.getElementById("lv-title").textContent=t("levelSel");document.getElementById("lv-shop").textContent=t("shop");
  document.getElementById("btn-pause").textContent=t("pause");document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");document.getElementById("btn-restart").textContent=t("restart");
+ if(typeof G!=="undefined"&&G&&G.paused){document.getElementById("pause-banner").textContent=t("paused");}
  document.getElementById("sec-pantry").textContent=t("pantryT");document.getElementById("sec-station").textContent=t("stationT");
  document.getElementById("btn-clear-hand").textContent=t("clearHand");document.getElementById("hand-label").textContent=t("hand");
  document.getElementById("how-t").textContent=t("how");document.getElementById("how-body").innerHTML=t("howBody");
@@ -281,6 +287,7 @@ function renderLevelGrid(){var h="";for(var n=1;n<=24;n++){var locked=n>save.unl
 function startLevel(n){G=newGameState("level",n);beginGame();}
 function startEndless(){G=newGameState("endless",1);beginGame();}
 function beginGame(){
+ hidePauseBanner();
  document.body.style.background=SEASON_BG[levelSeason(G.mode==="endless"?1:G.level)]||"#fff6e8";
  showScreen("screen-game");renderTermWheel();renderPantry();renderStations();renderTables();renderHand();updateHUD();
  var season=seasonName(levelSeason(G.mode==="endless"?1:G.level));
@@ -297,6 +304,19 @@ function renderTables(){var el=document.getElementById("tables");var n=tableCoun
  var r=recipeById(c.dishId);var pct=Math.max(0,Math.round(c.patience/c.maxPatience*100));
  h+='<div class="table" onclick="clickTable('+i+')"><div class="face">🧑</div><div class="order">'+r.emoji+'</div><div class="dishname">'+dishName(r)+'</div><div class="pbar"><i class="'+(pct<30?"low":"")+'" style="width:'+pct+'%"></i></div><div class="patience-num">'+Math.ceil(c.patience)+"%</div></div>";}
  el.innerHTML=h;}
+// In-place per-tick updates: never rebuild the tables/stations DOM on a timer,
+// or clicks landing mid-rebuild hit detached nodes and never fire. Full renders
+// (renderTables/renderStations) run only on structural changes: spawn, serve,
+// customer leaves, cooking starts/finishes.
+function updateTablesInPlace(){if(!G)return;var tables=document.getElementById("tables").children;
+ for(var i=0;i<G.customers.length&&i<tables.length;i++){var c=G.customers[i];var bar=tables[i].querySelector(".pbar i");var num=tables[i].querySelector(".patience-num");
+  if(!bar||!num)continue;var pct=Math.max(0,Math.round(c.patience/c.maxPatience*100));
+  bar.style.width=pct+"%";bar.className=pct<30?"low":"";num.textContent=Math.ceil(c.patience)+"%";}}
+function updateStationsInPlace(){if(!G||!G.cooking)return;var stations=document.getElementById("stations").children;
+ for(var i=0;i<STATIONS.length&&i<stations.length;i++){if(STATIONS[i].id!==G.cooking.station)continue;
+  var bar=stations[i].querySelector(".pbar i");var tm=stations[i].querySelector(".stime");
+  if(bar)bar.style.width=Math.round((1-G.cooking.remaining/G.cooking.total)*100)+"%";
+  if(tm)tm.textContent=stationTime(STATIONS[i]).toFixed(1)+"s · "+(G.cooking.remaining).toFixed(1)+"s";}}
 function renderHand(){var slots="";if(!G||G.hand.length===0)slots='<span class="muted">—</span>';else slots=G.hand.map(function(id){var g=ingById(id);return g.emoji+" "+ingName(g);}).join(" + ");
  document.getElementById("hand-slots").innerHTML=slots;
  var status=document.getElementById("recipe-status");
@@ -324,7 +344,9 @@ function clickIngredient(id){if(!G||G.over||G.paused)return;if(G.cooking)return;
  if(G.hand.length===2){G.recipe=findRecipe(G.hand[0],G.hand[1]);G.stepIdx=0;if(!G.recipe){sfx("error");document.getElementById("recipe-status").textContent=lang==="en"?"No such recipe — try another pair.":lang==="ja"?"その組み合わせのレシピはありません。":lang==="zh-TW"?"沒有這道菜，換一對食材試試。":"这对食材做不出菜，换一对试试。";}}
  else{G.recipe=null;G.stepIdx=0;}
  renderPantry();renderHand();}
-function clearHand(){if(!G||G.cooking)return;G.hand=[];G.recipe=null;G.stepIdx=0;G.selTray=-1;renderPantry();renderHand();}
+function clearHand(){if(!G||G.cooking)return;
+ if(G.selTray>=0&&G.tray[G.selTray]){G.tray.splice(G.selTray,1);G.selTray=-1;renderHand();return;}
+ G.hand=[];G.recipe=null;G.stepIdx=0;G.selTray=-1;renderPantry();renderHand();}
 function outSeasonPenalty(recipe){if(!recipe)return 0;var season=levelSeason(G.mode==="endless"?1:G.level);var pen=0;for(var i=0;i<recipe.ing.length;i++){if(ingById(recipe.ing[i]).season!==season)pen+=1;}return pen;}
 function clickStation(stId){if(!G||G.over||G.paused)return;if(!G.recipe){sfx("error");return;}if(G.cooking){sfx("error");return;}
  var need=G.recipe.steps[G.stepIdx];if(stId!==need){sfx("error");return;}
@@ -334,8 +356,12 @@ function clickStation(stId){if(!G||G.over||G.paused)return;if(!G.recipe){sfx("er
  sfx("click");renderStations();renderHand();}
 function selectTray(i){if(!G||G.over||G.paused)return;G.selTray=(G.selTray===i?-1:i);sfx("click");renderHand();}
 function clickTable(i){if(!G||G.over||G.paused)return;var c=G.customers[i];if(!c)return;
- if(G.selTray<0){sfx("error");return;}
- var dishId=G.tray[G.selTray];if(dishId===c.dishId){serveDish(i);}else{c.patience-=20;G.combo=0;sfx("error");renderTables();updateHUD();}}
+ if(G.selTray<0){
+  // Serve without pre-select: if the tray holds the dish this guest ordered, serve it directly.
+  var idx=G.tray.indexOf(c.dishId);
+  if(idx>=0){G.selTray=idx;serveDish(i);return;}
+  sfx("error");floatText(t("selectDish"),true);return;}
+ var dishId=G.tray[G.selTray];if(dishId===c.dishId){serveDish(i);}else{c.patience-=20;G.combo=0;sfx("error");floatText(t("wrongDish"),true);renderTables();updateHUD();}}
 function serveDish(i){var c=G.customers[i];var r=recipeById(c.dishId);var season=levelSeason(G.mode==="endless"?1:G.level);var bonus=r.season===season;var price=r.price+(bonus?Math.round(r.price*0.5):0);
  // combo bonus: every 3 combo +2
  var comboBonus=G.combo>=3?2:0;price+=comboBonus;
@@ -345,23 +371,31 @@ function serveDish(i){var c=G.customers[i];var r=recipeById(c.dishId);var season
  persist();renderTables();renderHand();updateHUD();
  if(G.mode==="level"&&G.served>=levelTarget(G.level)){endLevel(true);}}
 function floatCoin(txt){var d=document.createElement("div");d.className="float-coin";d.textContent=txt;d.style.left=(window.innerWidth/2-60)+"px";d.style.top="140px";document.body.appendChild(d);setTimeout(function(){d.remove();},1200);}
+function floatText(txt,isErr){var d=document.createElement("div");d.className="float-coin"+(isErr?" err":"");d.textContent=txt;d.style.left=Math.max(8,(window.innerWidth/2-160))+"px";d.style.width="320px";d.style.textAlign="center";d.style.fontSize="16px";d.style.top="140px";document.body.appendChild(d);setTimeout(function(){d.remove();},1500);}
 function spawnCustomer(){if(!G||G.over)return;if(G.customers.length>=tableCount())return;
  if(G.mode==="level"){var totalNeeded=levelTarget(G.level)+3;if(G.spawned>=totalNeeded)return;}
- var pool=RECIPES.filter(function(r){if(G.mode==="level"&&G.level<7&&r.steps.length>1)return false;return true;});
- // bias to in-season dishes
- var season=levelSeason(G.mode==="endless"?1:G.level);var inS=pool.filter(function(r){return r.season===season;});
- var pick=(inS.length&&Math.random()<0.6)?inS[Math.floor(Math.random()*inS.length)]:pool[Math.floor(Math.random()*pool.length)];
+ var season=levelSeason(G.mode==="endless"?1:G.level);
+ var pick;
+ if(G.mode==="level"&&G.level===1&&G.spawned===0){pick=recipeById("pancake");} // first guest of level 1 always orders pancake (matches the tutorial hint)
+ else{
+  var pool=RECIPES.slice();
+  // bias to in-season dishes
+  var inS=pool.filter(function(r){return r.season===season;});
+  pick=(inS.length&&Math.random()<0.6)?inS[Math.floor(Math.random()*inS.length)]:pool[Math.floor(Math.random()*pool.length)];
+ }
  var maxP=patienceMax();G.customers.push({dishId:pick.id,patience:maxP,maxPatience:maxP});G.spawned++;renderTables();}
 function tick(){if(!G||G.over||G.paused)return;var now=Date.now();var dt=(now-G.lastTick)/1000;G.lastTick=now;if(dt>0.5)dt=0.5;
  if(G.mode==="level"){G.timeLeft-=dt;if(G.timeLeft<=0){G.timeLeft=0;updateHUD();endLevel(G.served>=levelTarget(G.level));return;}}
  G.spawnTimer+=dt;if(G.spawnTimer>=3.5){G.spawnTimer=0;spawnCustomer();}
  if(G.cooking){G.cooking.remaining-=dt;if(G.cooking.remaining<=0){var done=G.cooking;var rec=recipeById(done.recipeId);G.stepIdx++;G.cooking=null;sfx("ding");
   if(G.stepIdx>=rec.steps.length){if(G.tray.length<3){G.tray.push(rec.id);}G.hand=[];G.recipe=null;G.stepIdx=0;document.getElementById("recipe-status").textContent=t("cookDone");}
-  renderStations();renderHand();}else{renderStations();}}
+  renderStations();renderHand();}else{updateStationsInPlace();}}
  var drain=2.0+(G.mode==="level"?G.level*0.12:Math.min(2.5,G.served*0.08));
- for(var i=G.customers.length-1;i>=0;i--){G.customers[i].patience-=drain*dt*10*0.1;if(G.customers[i].patience<=0){G.customers.splice(i,1);G.lost++;G.combo=0;sfx("error");
+ var leftAny=false;
+ for(var i=G.customers.length-1;i>=0;i--){G.customers[i].patience-=drain*dt*10*0.1;if(G.customers[i].patience<=0){G.customers.splice(i,1);G.lost++;G.combo=0;leftAny=true;sfx("error");
   if(G.mode==="endless"&&G.lost>=3){endEndless();return;}}}
- renderTables();updateHUD();}
+ if(leftAny)renderTables();else updateTablesInPlace();
+ updateHUD();}
 function endLevel(won){if(!G||G.over)return;G.over=true;stopTimer();
  if(won){var stars=G.lost===0?3:(G.lost===1?2:1);if(!save.stars[G.level]||save.stars[G.level]<stars)save.stars[G.level]=stars;if(G.level<24&&save.unlocked<G.level+1)save.unlocked=G.level+1;if(G.level===24){/* win screen handled below */}
   persist();sfx("win");
@@ -377,10 +411,14 @@ function endEndless(){if(!G||G.over)return;G.over=true;stopTimer();if(G.served>s
  document.getElementById("end-next").textContent=t("replay");document.getElementById("end-next").onclick=function(){closeModal("modal-end");startEndless();};
  openModal("modal-end");sfx("win");}
 function endNext(){/* set dynamically in endLevel */ closeModal("modal-end");showLevelSelect();}
-function togglePause(){if(!G)return;G.paused=!G.paused;G.lastTick=Date.now();document.getElementById("btn-pause").textContent=G.paused?(lang==="en"?"Resume":lang==="ja"?"再開":lang==="zh-TW"?"繼續":"继续"):t("pause");if(G.paused)sfx("click");}
+function togglePause(){if(!G)return;G.paused=!G.paused;G.lastTick=Date.now();document.getElementById("btn-pause").textContent=G.paused?(lang==="en"?"Resume":lang==="ja"?"再開":lang==="zh-TW"?"繼續":"继续"):t("pause");
+ var banner=document.getElementById("pause-banner");banner.textContent=t("paused");
+ if(G.paused)banner.classList.add("show");else banner.classList.remove("show");
+ if(G.paused)sfx("click");}
+function hidePauseBanner(){var b=document.getElementById("pause-banner");if(b)b.classList.remove("show");}
 function toggleMute(){muted=!muted;document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");}
 function restartLevel(){if(!G)return;if(G.mode==="endless")startEndless();else startLevel(G.level);}
-function quitToMenu(){stopTimer();G=null;document.body.style.background="";showScreen("screen-title");applyI18n();}
+function quitToMenu(){stopTimer();G=null;hidePauseBanner();document.body.style.background="";showScreen("screen-title");applyI18n();}
 function renderAll(){renderLangs();applyI18n();if(G){renderTermWheel();renderPantry();renderStations();renderTables();renderHand();updateHUD();}}
 document.addEventListener("keydown",function(e){
  if(document.getElementById("screen-game").classList.contains("active")&&G){

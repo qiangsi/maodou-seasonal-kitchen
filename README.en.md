@@ -53,3 +53,5 @@ In-season dishes earn +50%. A Spring Pancake sold in spring earns 18 coins.
 - Made fresh during the jam in December 2026; no gameplay code, levels or systems were reused from any earlier game — only the generic idea of "cooking" was borrowed.
 - Free to play, no login wall, no ads, no payments, no crypto, no tracking; playable with desktop mouse and keyboard; a winning entry can stay on OpenGame for at least one year.
 - Primary track: Puzzle & casual. Also suitable for cross-submission to the Chroma Awards games division (Puzzle & strategy / Arcade & party).
+
+> v0.1.1 (2026-12-02): fixed serving — the tables/stations UI is no longer rebuilt every frame; tapping a table serves the matching dish from the tray directly; the first guest of level 1 always orders a pancake; Clear Hand can discard a selected tray dish; wrong serves show visible feedback; added a pause banner and small-screen layout.
