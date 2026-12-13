@@ -299,11 +299,41 @@ function beginGame(){
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
 function renderTermWheel(){var h="";for(var i=0;i<24;i++){var cls="";if(G&&G.mode==="level"&&i===G.level-1)cls="cur";else if(G&&G.mode==="level"&&i<G.level-1)cls="done";h+="<span class='"+cls+"'>"+(i+1)+". "+termName(i)+"</span>";}document.getElementById("termwheel").innerHTML=h;}
 function renderPantry(){var season=G?levelSeason(G.mode==="endless"?1:G.level):"spring";var h="";for(var i=0;i<ING.length;i++){var g=ING[i];var inS=g.season===season;var sel=G&&G.hand.indexOf(g.id)>=0;h+='<button class="ing'+(sel?" sel":"")+'" onclick="clickIngredient(\''+g.id+'\')"><span class="e">'+g.emoji+'</span>'+ingName(g)+'<br><span class="tag '+(inS?"in":"out")+'">'+(inS?t("inSeason"):t("outSeason"))+"</span></button>";}document.getElementById("pantry").innerHTML=h;}
-function renderStations(){var h="";for(var i=0;i<STATIONS.length;i++){var s=STATIONS[i];var busy=G&&G.cooking&&G.cooking.station===s.id;var pct=0,rem="";if(busy){pct=Math.round((1-G.cooking.remaining/G.cooking.total)*100);rem=(G.cooking.remaining).toFixed(1)+"s";}h+='<button class="station'+(busy?" busy":"")+'" onclick="clickStation(\''+s.id+'\')"><div class="sicon">'+s.emoji+'</div><div class="sname">'+(i+1)+". "+stationName(s)+'</div><div class="stime">'+stationTime(s).toFixed(1)+"s"+(busy?" · "+rem:"")+'</div>'+(busy?'<div class="pbar"><i style="width:'+pct+'%"></i></div>':"")+"</button>";}document.getElementById("stations").innerHTML=h;}
-function renderTables(){var el=document.getElementById("tables");var n=tableCount();var h="";for(var i=0;i<n;i++){var c=G?G.customers[i]:null;if(!c){h+='<div class="table empty" onclick="clickTable('+i+')"><div class="face">🪑</div><div class="muted">'+(lang==="en"?"Empty table":lang==="ja"?"空席":"空桌")+"</div></div>";continue;}
- var r=recipeById(c.dishId);var pct=Math.max(0,Math.round(c.patience/c.maxPatience*100));
- h+='<div class="table" onclick="clickTable('+i+')"><div class="face">🧑</div><div class="order">'+r.emoji+'</div><div class="dishname">'+dishName(r)+'</div><div class="pbar"><i class="'+(pct<30?"low":"")+'" style="width:'+pct+'%"></i></div><div class="patience-num">'+Math.ceil(c.patience)+"%</div></div>";}
- el.innerHTML=h;}
+// Stable station buttons: created once, content updated in place, so clicks
+// never land on a node replaced by a cooking-finish rebuild.
+function renderStations(){var el=document.getElementById("stations");
+ while(el.children.length<STATIONS.length){var b=document.createElement("button");var idx=el.children.length;
+  b.onclick=(function(i){return function(){clickStation(STATIONS[i].id);};})(idx);
+  b.innerHTML='<div class="sicon"></div><div class="sname"></div><div class="stime"></div><div class="pbar"><i></i></div>';
+  el.appendChild(b);}
+ for(var i=0;i<STATIONS.length;i++){var s=STATIONS[i];var node=el.children[i];
+  var busy=G&&G.cooking&&G.cooking.station===s.id;var pct=0,rem="";
+  if(busy){pct=Math.round((1-G.cooking.remaining/G.cooking.total)*100);rem=(G.cooking.remaining).toFixed(1)+"s";}
+  node.className="station"+(busy?" busy":"");
+  node.querySelector(".sicon").textContent=s.emoji;
+  node.querySelector(".sname").textContent=(i+1)+". "+stationName(s);
+  node.querySelector(".stime").textContent=stationTime(s).toFixed(1)+"s"+(busy?" · "+rem:"");
+  var bar=node.querySelector(".pbar"),barI=node.querySelector(".pbar i");
+  bar.style.display=busy?"":"none";if(busy)barI.style.width=pct+"%";}}
+// Stable table nodes: each table slot is created ONCE and never replaced, so a
+// click can never land on a detached node (spawns/leaves only update content
+// in place). Full innerHTML rebuilds on a timer were the v0.1.0 serving bug.
+function renderTables(){var el=document.getElementById("tables");var n=tableCount();
+ while(el.children.length<n){var d=document.createElement("div");var idx=el.children.length;
+  d.onclick=(function(i){return function(){clickTable(i);};})(idx);
+  d.innerHTML='<div class="face"></div><div class="order"></div><div class="dishname"></div><div class="pbar"><i></i></div><div class="patience-num"></div><div class="muted empty-label"></div>';
+  el.appendChild(d);}
+ while(el.children.length>n){el.removeChild(el.lastChild);}
+ for(var i=0;i<n;i++){var node=el.children[i];var c=G?G.customers[i]:null;
+  var face=node.querySelector(".face"),order=node.querySelector(".order"),dish=node.querySelector(".dishname"),
+      bar=node.querySelector(".pbar"),barI=node.querySelector(".pbar i"),num=node.querySelector(".patience-num"),
+      empty=node.querySelector(".empty-label");
+  if(!c){node.className="table empty";face.textContent="🪑";order.textContent="";dish.textContent="";
+   bar.style.display="none";num.textContent="";empty.textContent=(lang==="en"?"Empty table":lang==="ja"?"空席":"空桌");continue;}
+  var r=recipeById(c.dishId);var pct=Math.max(0,Math.round(c.patience/c.maxPatience*100));
+  node.className="table";face.textContent="🧑";order.textContent=r.emoji;dish.textContent=dishName(r);
+  bar.style.display="";barI.style.width=pct+"%";barI.className=pct<30?"low":"";
+  num.textContent=Math.ceil(c.patience)+"%";empty.textContent="";}}
 // In-place per-tick updates: never rebuild the tables/stations DOM on a timer,
 // or clicks landing mid-rebuild hit detached nodes and never fire. Full renders
 // (renderTables/renderStations) run only on structural changes: spawn, serve,

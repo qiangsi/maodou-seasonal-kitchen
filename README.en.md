@@ -55,3 +55,4 @@ In-season dishes earn +50%. A Spring Pancake sold in spring earns 18 coins.
 - Primary track: Puzzle & casual. Also suitable for cross-submission to the Chroma Awards games division (Puzzle & strategy / Arcade & party).
 
 > v0.1.1 (2026-12-02): fixed serving — the tables/stations UI is no longer rebuilt every frame; tapping a table serves the matching dish from the tray directly; the first guest of level 1 always orders a pancake; Clear Hand can discard a selected tray dish; wrong serves show visible feedback; added a pause banner and small-screen layout.
+> v0.1.2 (2026-12-02): table and station nodes are now created once per game and never rebuilt, so clicks always land on live nodes; real-DOM regression test passes (a 12-second-old reference still serves).
