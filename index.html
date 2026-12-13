@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 毛豆·节气食堂 Maodou Seasonal Kitchen v0.1.3 · 单文件 HTML5，零外部依赖。v0.1.3 新增 WebAudio 合成音：四灶台音色（切/煮/炒/蒸）、来客提示、耐心告警、客人离开/失败音、五声音阶 BGM 循环；静音键（M）全静音含 BGM。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -236,13 +237,57 @@ function recipeById(id){for(var i=0;i<RECIPES.length;i++)if(RECIPES[i].id===id)r
 function findRecipe(a,b){for(var i=0;i<RECIPES.length;i++){var r=RECIPES[i];if((r.ing[0]===a&&r.ing[1]===b)||(r.ing[0]===b&&r.ing[1]===a))return r;}return null;}
 
 // ---------- AUDIO (WebAudio synth only) ----------
-var muted=false, audioCtx=null;
-function beep(freq,dur,type,vol){if(muted)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.value=vol||0.12;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur);}catch(e){}}
+var muted=false, audioCtx=null, noiseBuf=null;
+function ensureCtx(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended"&&audioCtx.resume)audioCtx.resume();}catch(e){}return audioCtx;}
+function beep(freq,dur,type,vol){if(muted)return;try{ensureCtx();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.value=vol||0.12;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur);}catch(e){}}
+// Scheduled tone with soft attack/decay; optional pitch glide (bubbles, jingles).
+function tone(freq,dur,type,vol,delay,glideTo){if(muted)return;try{ensureCtx();if(!audioCtx)return;var t0=audioCtx.currentTime+(delay||0);var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);if(glideTo)o.frequency.exponentialRampToValueAtTime(glideTo,t0+dur);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||0.1,t0+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(audioCtx.destination);o.start(t0);o.stop(t0+dur+0.05);}catch(e){}}
+// Filtered white-noise burst (knife ticks, sizzle, steam hiss, boil rumble).
+function noiseHit(dur,filterType,freq,vol,delay,q){if(muted)return;try{ensureCtx();if(!audioCtx)return;
+ if(!noiseBuf){noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate,audioCtx.sampleRate);var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+ var t0=audioCtx.currentTime+(delay||0);var src=audioCtx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ var f=audioCtx.createBiquadFilter();f.type=filterType;f.frequency.value=freq;if(q)f.Q.value=q;
+ var g=audioCtx.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+Math.min(0.03,dur*0.3));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+ src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start(t0);src.stop(t0+dur+0.05);}catch(e){}}
+var lastWarnSfx=0,lastLeaveSfx=0; // throttles so stacked events never blast
 function sfx(kind){if(kind==="ding"){beep(880,0.18,"sine",0.14);setTimeout(function(){beep(1320,0.22,"sine",0.12);},90);}
 else if(kind==="serve"){beep(660,0.12,"triangle",0.14);setTimeout(function(){beep(990,0.18,"triangle",0.14);},90);}
 else if(kind==="error"){beep(160,0.25,"sawtooth",0.08);}
 else if(kind==="click"){beep(520,0.06,"sine",0.07);}
-else if(kind==="win"){beep(523,0.15,"sine",0.14);setTimeout(function(){beep(659,0.15,"sine",0.14);},130);setTimeout(function(){beep(784,0.3,"sine",0.14);},260);}}
+else if(kind==="win"){beep(523,0.15,"sine",0.14);setTimeout(function(){beep(659,0.15,"sine",0.14);},130);setTimeout(function(){beep(784,0.3,"sine",0.14);},260);}
+// v0.1.3 stove timbres, played when cooking starts at that station:
+else if(kind==="chop"){for(var i=0;i<3;i++){noiseHit(0.05,"bandpass",1100,0.16,i*0.11,6);tone(170,0.05,"sine",0.10,i*0.11,110);}} // knife ticks on the board
+else if(kind==="boil"){noiseHit(0.55,"lowpass",420,0.05,0);tone(280,0.14,"sine",0.07,0.02,560);tone(240,0.12,"sine",0.06,0.18,520);tone(320,0.15,"sine",0.07,0.34,640);} // low rumble + rising bubbles
+else if(kind==="stirfry"){noiseHit(0.6,"highpass",3800,0.10,0);noiseHit(0.35,"bandpass",6500,0.06,0.08,1.2);noiseHit(0.3,"highpass",5000,0.05,0.28);} // wok sizzle
+else if(kind==="steam"){noiseHit(0.8,"bandpass",2600,0.055,0,0.7);} // soft steam hiss
+// v0.1.3 guest / outcome cues:
+else if(kind==="arrive"){tone(1174.66,0.22,"sine",0.08,0);tone(1567.98,0.34,"sine",0.08,0.13);} // gentle two-note chime
+else if(kind==="warn"){if(muted)return false;var nowW=Date.now();if(nowW-lastWarnSfx<1500)return false;lastWarnSfx=nowW;tone(698.46,0.13,"triangle",0.06,0);tone(698.46,0.13,"triangle",0.06,0.18);return true;} // patience in the red
+else if(kind==="leave"){var nowL=Date.now();if(nowL-lastLeaveSfx<800)return;lastLeaveSfx=nowL;tone(392,0.16,"triangle",0.10,0);tone(329.63,0.16,"triangle",0.10,0.14);tone(261.63,0.30,"triangle",0.10,0.28);} // guest walks out
+else if(kind==="fail"){tone(523.25,0.18,"triangle",0.11,0);tone(440,0.18,"triangle",0.11,0.17);tone(349.23,0.18,"triangle",0.11,0.34);tone(261.63,0.45,"triangle",0.11,0.51);}} // level failed
+var warnedGuests=new WeakSet(); // guests already warned this visit (patience never rises, so once = once per danger entry)
+// ---------- BGM (pentatonic synth loop, gameplay only) ----------
+// Starts from beginGame (a button-click path, so autoplay policy is fine),
+// ducks to silence on pause/mute via bgmGain, stops on menu / game over.
+var bgmGain=null,bgmTimer=null,bgmStep=0,bgmNextTime=0;
+var BGM_VOL=0.045,BGM_STEP=0.42; // gain ceiling; seconds per eighth note (~71bpm)
+var BGM_NOTES=[523.25,587.33,659.25,783.99,880,783.99,659.25,587.33,523.25,0,659.25,587.33,440,523.25,0,0,
+587.33,659.25,783.99,880,1046.5,880,783.99,659.25,587.33,0,523.25,587.33,659.25,0,0,0]; // C major pentatonic, 0 = rest
+function bgmNote(freq,when,dur,vol){var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.value=freq;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+0.04);g.gain.exponentialRampToValueAtTime(0.0001,when+dur);o.connect(g);g.connect(bgmGain);o.start(when);o.stop(when+dur+0.05);}
+function bgmSchedule(){if(!audioCtx||!bgmGain)return;
+ while(bgmNextTime<audioCtx.currentTime+0.3){var f=BGM_NOTES[bgmStep%BGM_NOTES.length];
+  if(f)bgmNote(f,bgmNextTime,BGM_STEP*1.8,0.5);
+  if(bgmStep%16===0)bgmNote(130.81,bgmNextTime,2.6,0.35); // soft C3 root
+  if(bgmStep%16===8)bgmNote(98,bgmNextTime,2.6,0.3); // soft G2
+  bgmStep++;bgmNextTime+=BGM_STEP;}}
+function bgmApply(){if(!audioCtx||!bgmGain)return;var on=!muted&&typeof G!=="undefined"&&G&&!G.paused&&!G.over;
+ try{bgmGain.gain.setTargetAtTime(on?BGM_VOL:0,audioCtx.currentTime,0.12);}catch(e){}}
+function bgmStart(){try{ensureCtx();if(!audioCtx)return;
+ if(!bgmGain){bgmGain=audioCtx.createGain();bgmGain.gain.value=0;bgmGain.connect(audioCtx.destination);}
+ if(!bgmTimer){bgmStep=0;bgmNextTime=audioCtx.currentTime+0.06;bgmTimer=setInterval(bgmSchedule,100);bgmSchedule();}
+ bgmApply();}catch(e){}}
+function bgmStop(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+ if(audioCtx&&bgmGain){try{bgmGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.08);}catch(e){}}}
 // ---------- NAV / I18N UI ----------
 function showScreen(id){var els=document.querySelectorAll(".screen");for(var i=0;i<els.length;i++)els[i].classList.remove("active");document.getElementById(id).classList.add("active");window.scrollTo(0,0);}
 function openModal(id){document.getElementById(id).classList.add("open");}
@@ -282,7 +327,7 @@ var G=null, timerId=null;
 function newGameState(mode,level){return{mode:mode,level:level||1,timeLeft:100,served:0,lost:0,spawned:0,combo:0,maxCombo:0,coinsEarned:0,customers:[],hand:[],recipe:null,stepIdx:0,cooking:null,tray:[],selTray:-1,paused:false,over:false,spawnTimer:0,lastTick:Date.now()};}
 function levelTarget(n){return 4+Math.floor(n/3);}
 function levelSeason(n){return TERMS[n-1][1];}
-function showLevelSelect(){stopTimer();renderLevelGrid();applyI18n();showScreen("screen-levels");}
+function showLevelSelect(){stopTimer();bgmStop();renderLevelGrid();applyI18n();showScreen("screen-levels");}
 function renderLevelGrid(){var h="";for(var n=1;n<=24;n++){var locked=n>save.unlocked;var stars=save.stars[n]||0;var st="";for(var s=0;s<stars;s++)st+="★";h+='<button class="'+(locked?"locked":"")+'" '+(locked?"disabled":"")+' onclick="startLevel('+n+')"><span class="nm">'+n+". "+termName(n-1)+'</span><br><span>'+seasonName(TERMS[n-1][1])+'</span><br><span class="st">'+st+"</span></button>";}document.getElementById("level-grid").innerHTML=h;}
 function startLevel(n){G=newGameState("level",n);beginGame();}
 function startEndless(){G=newGameState("endless",1);beginGame();}
@@ -293,7 +338,7 @@ function beginGame(){
  var season=seasonName(levelSeason(G.mode==="endless"?1:G.level));
  var hint=G.mode==="level"&&G.level===1?t("hint1"):t("hintSeason").replace(/\{season\}/g,season);
  document.getElementById("game-hint").textContent=hint;
- stopTimer();timerId=setInterval(tick,100);
+ stopTimer();timerId=setInterval(tick,100);bgmStart();
  if(!save._howShown){save._howShown=true;persist();openModal("modal-how");}
 }
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
@@ -383,7 +428,7 @@ function clickStation(stId){if(!G||G.over||G.paused)return;if(!G.recipe){sfx("er
  var st=null;for(var i=0;i<STATIONS.length;i++)if(STATIONS[i].id===stId)st=STATIONS[i];
  var total=stationTime(st)+outSeasonPenalty(G.recipe);
  G.cooking={recipeId:G.recipe.id,stepIdx:G.stepIdx,station:stId,remaining:total,total:total};
- sfx("click");renderStations();renderHand();}
+ sfx(stId);renderStations();renderHand();}
 function selectTray(i){if(!G||G.over||G.paused)return;G.selTray=(G.selTray===i?-1:i);sfx("click");renderHand();}
 function clickTable(i){if(!G||G.over||G.paused)return;var c=G.customers[i];if(!c)return;
  if(G.selTray<0){
@@ -413,7 +458,7 @@ function spawnCustomer(){if(!G||G.over)return;if(G.customers.length>=tableCount(
   var inS=pool.filter(function(r){return r.season===season;});
   pick=(inS.length&&Math.random()<0.6)?inS[Math.floor(Math.random()*inS.length)]:pool[Math.floor(Math.random()*pool.length)];
  }
- var maxP=patienceMax();G.customers.push({dishId:pick.id,patience:maxP,maxPatience:maxP});G.spawned++;renderTables();}
+ var maxP=patienceMax();G.customers.push({dishId:pick.id,patience:maxP,maxPatience:maxP});G.spawned++;sfx("arrive");renderTables();}
 function tick(){if(!G||G.over||G.paused)return;var now=Date.now();var dt=(now-G.lastTick)/1000;G.lastTick=now;if(dt>0.5)dt=0.5;
  if(G.mode==="level"){G.timeLeft-=dt;if(G.timeLeft<=0){G.timeLeft=0;updateHUD();endLevel(G.served>=levelTarget(G.level));return;}}
  G.spawnTimer+=dt;if(G.spawnTimer>=3.5){G.spawnTimer=0;spawnCustomer();}
@@ -422,20 +467,22 @@ function tick(){if(!G||G.over||G.paused)return;var now=Date.now();var dt=(now-G.
   renderStations();renderHand();}else{updateStationsInPlace();}}
  var drain=2.0+(G.mode==="level"?G.level*0.12:Math.min(2.5,G.served*0.08));
  var leftAny=false;
- for(var i=G.customers.length-1;i>=0;i--){G.customers[i].patience-=drain*dt*10*0.1;if(G.customers[i].patience<=0){G.customers.splice(i,1);G.lost++;G.combo=0;leftAny=true;sfx("error");
+ for(var i=G.customers.length-1;i>=0;i--){var cu=G.customers[i];cu.patience-=drain*dt*10*0.1;
+  if(cu.patience>0&&Math.round(cu.patience/cu.maxPatience*100)<30&&!warnedGuests.has(cu)&&sfx("warn"))warnedGuests.add(cu);
+  if(cu.patience<=0){G.customers.splice(i,1);G.lost++;G.combo=0;leftAny=true;if(!(G.mode==="endless"&&G.lost>=3))sfx("leave");
   if(G.mode==="endless"&&G.lost>=3){endEndless();return;}}}
  if(leftAny)renderTables();else updateTablesInPlace();
  updateHUD();}
-function endLevel(won){if(!G||G.over)return;G.over=true;stopTimer();
+function endLevel(won){if(!G||G.over)return;G.over=true;stopTimer();bgmStop();
  if(won){var stars=G.lost===0?3:(G.lost===1?2:1);if(!save.stars[G.level]||save.stars[G.level]<stars)save.stars[G.level]=stars;if(G.level<24&&save.unlocked<G.level+1)save.unlocked=G.level+1;if(G.level===24){/* win screen handled below */}
   persist();sfx("win");
   document.getElementById("end-title").textContent=G.level===24?(lang==="en"?"You finished all 24 solar terms!":lang==="ja"?"二十四節気コンプリート！":lang==="zh-TW"?"24 節氣全部通關！":"24 节气全部通关！"):t("win");
   document.getElementById("end-body").innerHTML="★".repeat(stars)+"☆".repeat(3-stars)+"<br>"+t("served")+": "+G.served+" · "+t("lost")+": "+G.lost+" · "+t("coins")+" +"+G.coinsEarned+"<br>"+(G.level===24?(lang==="en"?"Win screen: thank you for playing all 24 terms!":lang==="ja"?"全24節気を制覇しました！":lang==="zh-TW"?"通關畫面：謝謝你走完 24 節氣！":"通关画面：谢谢你走完 24 节气！"):"");
   document.getElementById("end-next").textContent=G.level===24?t("toLevels"):t("next");document.getElementById("end-next").onclick=function(){closeModal("modal-end");if(G.level<24)startLevel(G.level+1);else showLevelSelect();};
- }else{document.getElementById("end-title").textContent=t("lose");document.getElementById("end-body").innerHTML=t("timeUp")+"<br>"+t("served")+": "+G.served+" / "+levelTarget(G.level)+" · "+t("lost")+": "+G.lost+"<br>"+t("coins")+" +"+G.coinsEarned;
+ }else{sfx("fail");document.getElementById("end-title").textContent=t("lose");document.getElementById("end-body").innerHTML=t("timeUp")+"<br>"+t("served")+": "+G.served+" / "+levelTarget(G.level)+" · "+t("lost")+": "+G.lost+"<br>"+t("coins")+" +"+G.coinsEarned;
   document.getElementById("end-next").textContent=t("replay");document.getElementById("end-next").onclick=function(){closeModal("modal-end");startLevel(G.level);};}
  openModal("modal-end");applyI18n();}
-function endEndless(){if(!G||G.over)return;G.over=true;stopTimer();if(G.served>save.bestEndless){save.bestEndless=G.served;persist();}
+function endEndless(){if(!G||G.over)return;G.over=true;stopTimer();bgmStop();if(G.served>save.bestEndless){save.bestEndless=G.served;persist();}
  document.getElementById("end-title").textContent=t("winEndless");
  document.getElementById("end-body").innerHTML=t("served")+": "+G.served+" · "+t("best")+": "+save.bestEndless+" · "+t("coins")+" +"+G.coinsEarned;
  document.getElementById("end-next").textContent=t("replay");document.getElementById("end-next").onclick=function(){closeModal("modal-end");startEndless();};
@@ -444,11 +491,11 @@ function endNext(){/* set dynamically in endLevel */ closeModal("modal-end");sho
 function togglePause(){if(!G)return;G.paused=!G.paused;G.lastTick=Date.now();document.getElementById("btn-pause").textContent=G.paused?(lang==="en"?"Resume":lang==="ja"?"再開":lang==="zh-TW"?"繼續":"继续"):t("pause");
  var banner=document.getElementById("pause-banner");banner.textContent=t("paused");
  if(G.paused)banner.classList.add("show");else banner.classList.remove("show");
- if(G.paused)sfx("click");}
+ if(G.paused)sfx("click");bgmApply();}
 function hidePauseBanner(){var b=document.getElementById("pause-banner");if(b)b.classList.remove("show");}
-function toggleMute(){muted=!muted;document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");}
+function toggleMute(){muted=!muted;document.getElementById("btn-mute").textContent=(muted?"🔇 ":"")+t("mute");bgmApply();}
 function restartLevel(){if(!G)return;if(G.mode==="endless")startEndless();else startLevel(G.level);}
-function quitToMenu(){stopTimer();G=null;hidePauseBanner();document.body.style.background="";showScreen("screen-title");applyI18n();}
+function quitToMenu(){stopTimer();bgmStop();G=null;hidePauseBanner();document.body.style.background="";showScreen("screen-title");applyI18n();}
 function renderAll(){renderLangs();applyI18n();if(G){renderTermWheel();renderPantry();renderStations();renderTables();renderHand();updateHUD();}}
 document.addEventListener("keydown",function(e){
  if(document.getElementById("screen-game").classList.contains("active")&&G){

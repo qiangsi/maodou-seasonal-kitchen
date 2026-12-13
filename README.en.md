@@ -45,8 +45,8 @@ In-season dishes earn +50%. A Spring Pancake sold in spring earns 18 coins.
 ## Tech
 
 - Single-file HTML5: one `index.html`, zero external dependencies (no CDN, no fonts, no images, no APIs, no keys).
-- First frame renders offline; the file is about 48 KB and loads in under 3 seconds; designed for desktop browser windows from 1024×640 to 1920×1080.
-- Sound effects are synthesized with WebAudio (done ding, serve chime, error buzz), no audio files; emoji are used only for food icons, UI buttons use text labels.
+- First frame renders offline; the file is about 60 KB and loads in under 3 seconds; designed for desktop browser windows from 1024×640 to 1920×1080.
+- Sound effects are synthesized with WebAudio (four station timbres, guest/patience cues, done/serve/fail jingles, pentatonic BGM loop), no audio files; emoji are used only for food icons, UI buttons use text labels.
 
 ## OpenGame compliance note
 
@@ -56,3 +56,4 @@ In-season dishes earn +50%. A Spring Pancake sold in spring earns 18 coins.
 
 > v0.1.1 (2026-12-02): fixed serving — the tables/stations UI is no longer rebuilt every frame; tapping a table serves the matching dish from the tray directly; the first guest of level 1 always orders a pancake; Clear Hand can discard a selected tray dish; wrong serves show visible feedback; added a pause banner and small-screen layout.
 > v0.1.2 (2026-12-02): table and station nodes are now created once per game and never rebuilt, so clicks always land on live nodes; real-DOM regression test passes (a 12-second-old reference still serves).
+> v0.1.3 (2026-12-13): sound extension — distinct synthesized timbres for chop/boil/stir-fry/steam, guest-arrival chime, patience warning, guest-leaves and level-failed jingles, plus a low-volume pentatonic BGM loop (ducks on pause, fully silenced by mute). Gameplay and UI unchanged.
