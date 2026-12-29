@@ -1,6 +1,8 @@
 # Maodou Seasonal Kitchen
 
-> Built fresh for OpenGame Game Jam #1 (December 2026) · Puzzle & casual track
+> A Maodou game · 24 solar terms · 12 dishes · 4 languages
+>
+> Play online: https://qiangsi.github.io/maodou-seasonal-kitchen/
 
 A cozy little kitchen that follows the 24 solar terms. Guests order, you pick ingredients, cook, and serve — dishes made with in-season ingredients earn +50% coins, while out-of-season ingredients cook 1 second slower per step. Chop, boil, stir-fry and steam — don't keep guests waiting!
 
@@ -48,12 +50,9 @@ In-season dishes earn +50%. A Spring Pancake sold in spring earns 18 coins.
 - First frame renders offline; the file is about 60 KB and loads in under 3 seconds; designed for desktop browser windows from 1024×640 to 1920×1080.
 - Sound effects are synthesized with WebAudio (four station timbres, guest/patience cues, done/serve/fail jingles, pentatonic BGM loop), no audio files; emoji are used only for food icons, UI buttons use text labels.
 
-## OpenGame compliance note
-
-- Made fresh during the jam in December 2026; no gameplay code, levels or systems were reused from any earlier game — only the generic idea of "cooking" was borrowed.
-- Free to play, no login wall, no ads, no payments, no crypto, no tracking; playable with desktop mouse and keyboard; a winning entry can stay on OpenGame for at least one year.
-- Primary track: Puzzle & casual. Also suitable for cross-submission to the Chroma Awards games division (Puzzle & strategy / Arcade & party).
 
 > v0.1.1 (2026-12-02): fixed serving — the tables/stations UI is no longer rebuilt every frame; tapping a table serves the matching dish from the tray directly; the first guest of level 1 always orders a pancake; Clear Hand can discard a selected tray dish; wrong serves show visible feedback; added a pause banner and small-screen layout.
 > v0.1.2 (2026-12-02): table and station nodes are now created once per game and never rebuilt, so clicks always land on live nodes; real-DOM regression test passes (a 12-second-old reference still serves).
 > v0.1.3 (2026-12-13): sound extension — distinct synthesized timbres for chop/boil/stir-fry/steam, guest-arrival chime, patience warning, guest-leaves and level-failed jingles, plus a low-volume pentatonic BGM loop (ducks on pause, fully silenced by mute). Gameplay and UI unchanged.
+> v0.1.4 (2026-12-13): tray hint now guides serving; ingredient highlight clears after cooking/serving.
+> v0.1.5 (2026-12-29): SEO/share cards/favicon, neutral footer with feedback link, phone short-screen and touch layout (keyboard hints hidden on touch), visible error fallback.
